@@ -7,8 +7,10 @@ Built for wall panels such as the Shelly Wall Display XL, but it works on any da
 [![Open your Home Assistant instance and open this repository in HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=ronnikn&repository=danish-christmas-calendar-candle&category=plugin)
 
 <p align="center">
-  <img src="images/before-and-advent.png" alt="The candle before December (left) and on the 3rd Sunday of Advent (right)" width="640">
+  <img src="[images/before-and-advent.png](https://raw.githubusercontent.com/ronnikn/danish-christmas-calendar-candle/main/images/before-and-advent.png)" alt="The candle before December (left) and on the 3rd Sunday of Advent (right)" width="640">
 </p>
+
+https://raw.githubusercontent.com/ronnikn/danish-christmas-calendar-candle/main/images/before-and-advent.png
 
 ## Features
 
