@@ -4,7 +4,7 @@ A photorealistic Danish *kalenderlys* (advent calendar candle) for your Home Ass
 
 Built for wall panels such as the Shelly Wall Display XL, but it works on any dashboard.
 
-[![Open your Home Assistant instance and open this repository in HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=GITHUB_USER&repository=danish-christmas-calendar-candle&category=plugin)
+[![Open your Home Assistant instance and open this repository in HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=ronniknR&repository=danish-christmas-calendar-candle&category=plugin)
 
 <p align="center">
   <img src="images/before-and-advent.png" alt="The candle before December (left) and on the 3rd Sunday of Advent (right)" width="640">
@@ -37,7 +37,7 @@ Built for wall panels such as the Shelly Wall Display XL, but it works on any da
 1. In Home Assistant, go to **HACS**.
 2. Click **⋮** in the top-right corner, and choose **Custom repositories**.
 3. Add:
-   - Repository: `https://github.com/GITHUB_USER/danish-christmas-calendar-candle`
+   - Repository: `https://github.com/ronnikn/danish-christmas-calendar-candle`
    - Type: **Dashboard**
 4. Search for **Danish Christmas Calendar Candle** in HACS, and click **Download**.
 5. Reload the browser (Ctrl+F5).
@@ -46,7 +46,7 @@ HACS adds the resource to your dashboards automatically.
 
 ### Option 2: Manual installation
 
-1. Download `danish-christmas-calendar-candle.js` from the [latest release](https://github.com/GITHUB_USER/danish-christmas-calendar-candle/releases/latest).
+1. Download `danish-christmas-calendar-candle.js` from the [latest release](https://github.com/ronnikn/danish-christmas-calendar-candle/releases/latest).
 2. Copy the file to `/config/www/` in Home Assistant. Create the `www` folder if it doesn't exist, and restart Home Assistant once if you had to create it.
 3. Go to **Settings → Dashboards → ⋮ → Resources → Add resource**. You may need to turn on **Advanced mode** in your user profile first.
    - URL: `/local/danish-christmas-calendar-candle.js`
