@@ -139,6 +139,7 @@ All settings can be changed in the visual editor, or in YAML.
 | `show_visitors` | `false` | Snowman, Santa, reindeer, elf and sleigh outside the window (25 November – 6 January) |
 | `frost` | `off` | Frost on the glass: `off`, `random` (random days) or `cold` (when `temperature_entity` is below 0 °C; random days without a sensor) |
 | `temperature_entity` | – | Temperature sensor for the outdoor thermometer, the countdown and `frost: cold`. Without a sensor, the thermometer is hidden |
+| `show_thermometer` | `true` | Shows the thermometer (−20 to +20 °C) on the window. `false` shows the temperature only in the countdown text |
 
 ### Flames
 

@@ -1,5 +1,24 @@
 # Changelog
 
+## 2.0.2 – 2026-12-01
+
+### New
+
+- `show_thermometer`: choose whether the thermometer is shown on the window, or the temperature only in the countdown text.
+
+### Changed
+
+- The thermometer now goes from −20 to +20 °C.
+- The falling snow is now behind the thermometer.
+- Santa's sleigh flies higher, in the upper window panes, so it no longer looks like it slides along the window bar.
+- The visual editor only shows the settings that apply to the chosen orientation.
+- The Advent wreath in landscape has warmer colours, as if lit by the candle.
+
+### Fixed
+
+- A thin dark line at the sides of the top of the candle.
+- The candle burnt a little too far: at the end of a day it had started on the next day's number. Now the next number is untouched until 08:00.
+
 ## 2.0.1 – 2026-12-01
 
 - The reindeer pulling Santa's sleigh now gallop as they fly across the sky.
