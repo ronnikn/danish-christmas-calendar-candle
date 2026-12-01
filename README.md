@@ -9,15 +9,15 @@ Built for wall panels such as the Shelly Wall Display XL, but it works on any da
 [![Open your Home Assistant instance and open this repository in HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=ronnikn&repository=danish-christmas-calendar-candle&category=plugin)
 
 <p align="center">
-  <img src="images/landscape.jpg" alt="Landscape layout with countdown, candle and Christmas tree" width="800">
+  <img src="https://raw.githubusercontent.com/ronnikn/danish-christmas-calendar-candle/main/images/landscape.jpg" alt="Landscape layout with countdown, candle and Christmas tree" width="800">
 </p>
 
 <p align="center">
-  <img src="images/landscape-advent.jpg" alt="Landscape layout on the 4th Sunday of Advent with presents and Advent wreath" width="800">
+  <img src="https://raw.githubusercontent.com/ronnikn/danish-christmas-calendar-candle/main/images/landscape-advent.jpg" alt="Landscape layout on the 4th Sunday of Advent with presents and Advent wreath" width="800">
 </p>
 
 <p align="center">
-  <img src="images/before-and-advent.png" alt="Portrait layout before December (left) and on the 3rd Sunday of Advent (right)" width="640">
+  <img src="https://raw.githubusercontent.com/ronnikn/danish-christmas-calendar-candle/main/images/before-and-advent.png" alt="Portrait layout before December (left) and on the 3rd Sunday of Advent (right)" width="640">
 </p>
 
 ## Features
