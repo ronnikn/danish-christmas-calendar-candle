@@ -63,6 +63,8 @@ const VIS = { snowman: { w: 380, h: 520, H: 1300, sink: 500 }, santa: { w: 400, 
   avoid: { land: [1120, 1460], port: [380, 640] } };
 // enkel, fast "tilfældighed" ud fra et tal, så alle paneler viser det samme
 const rnd = (n) => { const x = Math.sin(n * 12.9898 + 78.233) * 43758.5453; return x - Math.floor(x); };
+// slæden delt op i stykker (x fra-til i billedets pixels, udsving, takt og forskydning), så rensdyrparrene galoperer hver for sig
+const SLEIGH_PARTS = [[0, 174, 1.5, 1.4, 0], [174, 304, 4, 0.62, -0.31], [304, 428, 4, 0.62, -0.15], [428, 556, 4, 0.62, -0.46], [556, 696, 4.5, 0.62, 0]];
 const HEART = { w: 582, h: 607, W: 150 };
 // juletræet pyntes gennem december: nøgent, kugler, flag, halmpynt, sløjfer, slikstokke, lyskæde og stjerne juleaften
 const treeStage = (now) => { const mo = now.getMonth(), d = now.getDate(); if (mo === 11) return d >= 24 ? 6 : d >= 20 ? 5 : d >= 15 ? 4 : d >= 10 ? 3 : d >= 5 ? 2 : 1; if (mo === 0 && d <= 6) return 6; return 0; };
@@ -387,6 +389,7 @@ class KalenderlysCard extends HTMLElement {
       svg.still #nissepeek{transform:none}
       svg.still #sleighfly{transform:translateX(calc(var(--fd) * .5))}
       @keyframes kl-walk1{0%{transform:translateX(0);opacity:0}12%{opacity:1}85%{opacity:1}100%{transform:translateX(var(--wd));opacity:0}}
+      @keyframes kl-gallop{0%,100%{transform:translateY(0)}50%{transform:translateY(var(--ga))}}
       @keyframes kl-peek1{0%{transform:translateY(var(--ph))}15%{transform:translateY(0)}80%{transform:translateY(0)}100%{transform:translateY(var(--ph))}}
       @keyframes kl-fly1{0%{transform:translate(0,0);opacity:0}5%{opacity:1}95%{opacity:1}100%{transform:translate(var(--fd),-60px);opacity:0}}
       @keyframes kl-peek{0%{transform:translateY(var(--ph))}10%{transform:translateY(0)}42%{transform:translateY(0)}52%{transform:translateY(var(--ph))}100%{transform:translateY(var(--ph))}}
@@ -424,7 +427,11 @@ class KalenderlysCard extends HTMLElement {
           <g id="thermo" style="display:none" opacity=".8"><image href="${IMG.thermo}" x="0" y="0" width="120" height="560"/>
             <rect id="tliq" x="${TH.tx - 2.4}" width="4.8" y="300" height="188" rx="2.4" fill="#7c1a1c"/></g>
           <g id="visitors" style="display:none" opacity=".95">
-            <g id="sleighpos" style="display:none"><g id="sleighfly" class="anim"><image href="${IMG.sleigh}" x="0" y="0" width="${VIS.sleigh.W}" height="${VIS.sleigh.W * VIS.sleigh.h / VIS.sleigh.w}"/></g></g>
+            <g id="sleighpos" style="display:none"><g id="sleighfly" class="anim">${SLEIGH_PARTS.map(([a, b, amp, dur, delay], i) => {
+              const k = VIS.sleigh.W / VIS.sleigh.w, H = VIS.sleigh.h * k;
+              return `<clipPath id="${u}sl${i}"><rect x="${(a * k).toFixed(1)}" y="0" width="${((b - a) * k).toFixed(1)}" height="${H.toFixed(1)}"/></clipPath>
+              <g class="anim" style="--ga:${-amp}px;animation:kl-gallop ${dur}s ease-in-out ${delay}s infinite"><image clip-path="url(#${u}sl${i})" href="${IMG.sleigh}" x="0" y="0" width="${VIS.sleigh.W}" height="${H.toFixed(1)}"/></g>`;
+            }).join("")}</g></g>
             <g id="reinpos" style="display:none"><g id="reinwalk" class="anim"><image id="reinimg" href="${IMG.reindeer}" x="0" y="0" width="${VIS.reindeer.w}" height="${VIS.reindeer.h}"/></g></g>
             <g id="snowman" style="display:none"><image href="${IMG.snowman}" x="0" y="0" width="${VIS.snowman.w}" height="${VIS.snowman.h}"/></g>
             <g id="santapos" style="display:none"><g id="santawalk" class="anim"><g><image id="santaimg" href="${IMG.santa}" x="0" y="0" width="${VIS.santa.w}" height="${VIS.santa.h}"/></g></g></g>
