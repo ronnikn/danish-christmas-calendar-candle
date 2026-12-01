@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.3 – 2026-12-01
+
+- Santa, the reindeer and the elf come by 25 % more often.
+
 ## 2.0.2 – 2026-12-01
 
 ### New

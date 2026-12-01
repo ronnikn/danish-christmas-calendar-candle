@@ -202,8 +202,8 @@ Visitors appear from 25 November to 6 January.
 | Visitor | When | How long |
 |---|---|---|
 | Snowman | About every second day | All day |
-| Santa or reindeer | Can come by in any 10-minute period: 6 % chance before 15:00, 16 % after 15:00, 45 % all day on Christmas Eve | Walks past once, in about 1½ minutes |
-| Elf | Only when nobody is walking past: 5 % before 15:00, 12 % after 15:00, 35 % on 23 and 24 December | Peeks in once, for about 40 seconds |
+| Santa or reindeer | Can come by in any 10-minute period: 7.5 % chance before 15:00, 20 % after 15:00, 56 % all day on Christmas Eve | Walks past once, in about 1½ minutes |
+| Elf | Only when nobody is walking past: 6 % before 15:00, 15 % after 15:00, 44 % on 23 and 24 December | Peeks in once, for about 40 seconds |
 | Santa's sleigh | After 16:00: 15 % on 20–23 December, 60 % on Christmas Eve | Flies across once, in about 45 seconds |
 
 The visitors are chosen from the date and time, so all screens show the same thing at the same time.

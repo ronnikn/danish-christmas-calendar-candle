@@ -190,7 +190,7 @@ class KalenderlysCard extends HTMLElement {
       el.style.animation = "none"; void el.getBoundingClientRect();
       el.style.animation = `${name} ${dur}s ${ease} ${(-t).toFixed(1)}s 1 both`;
     };
-    const p = mo === 11 && d === 24 ? 0.45 : h >= 15 ? 0.16 : 0.06;
+    const p = (mo === 11 && d === 24 ? 0.45 : h >= 15 ? 0.16 : 0.06) * 1.25;   // 25 % flere besøg end i 2.0.2
     const walkOn = rnd(sk0 + 0.5) < p, walker = walkOn ? (rnd(sk0 + 0.9) < 0.6 ? "santa" : "reindeer") : null;
     const other = smOn ? 1 - smSide : null;
     const walk = (who, pos, wk, img) => {
@@ -212,7 +212,7 @@ class KalenderlysCard extends HTMLElement {
     walk("santa", "#santapos", "#santawalk", "#santaimg");
     walk("reindeer", "#reinpos", "#reinwalk", "#reinimg");
     // nissen kigger op over karmen (ikke samtidig med en der går forbi)
-    const np = mo === 11 && (d === 23 || d === 24) ? 0.35 : h >= 15 ? 0.12 : 0.05;
+    const np = (mo === 11 && (d === 23 || d === 24) ? 0.35 : h >= 15 ? 0.12 : 0.05) * 1.25;
     const nOn = !walker && rnd(sk0 + 0.3) < np, NP = this.shadowRoot.querySelector("#nissepos");
     NP.style.display = nOn ? "" : "none";
     if (nOn) {
@@ -752,7 +752,7 @@ ${GARL}
   }
 
 }
-const KL_VERSION = "2.0.2";
+const KL_VERSION = "2.0.3";
 console.info(`%c CALENDAR-CANDLE-CARD %c v${KL_VERSION} `, "background:#b3261e;color:#fff;font-weight:600", "background:#333;color:#ffd894");
 if (!customElements.get("calendar-candle-card")) customElements.define("calendar-candle-card", KalenderlysCard);
 // gammelt navn, så eksisterende dashboards ikke går i stykker
