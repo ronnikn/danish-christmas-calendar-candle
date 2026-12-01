@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.1 – 2026-12-01
+
+- The reindeer pulling Santa's sleigh now gallop as they fly across the sky.
+
 ## 2.0.0 – 2026-12-01
 
 ### New
