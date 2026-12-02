@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.2.0 – 2026-12-02
+
+- New **Interactions** section in the visual editor: choose what happens when you tap, hold or double tap the card (`tap_action`, `hold_action`, `double_tap_action`). Uses the standard Home Assistant actions. The default is nothing, as before.
+
 ## 2.1.3 – 2026-12-02
 
 - The visual editor: "Show countdown" has moved to the Layout section, next to the orientation it applies to.

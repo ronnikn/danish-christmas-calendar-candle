@@ -128,6 +128,7 @@ class KalenderlysCard extends HTMLElement {
     this._title.style.display = c.show_title && c.title ? "" : "none";
     if (this._E !== undefined) { this._E = undefined; requestAnimationFrame(() => this._layout()); }
     this._info.style.display = this._cdOn() ? "" : "none";
+    this._actionStyle();
     this._update();
   }
   set hass(h) {
@@ -281,6 +282,39 @@ class KalenderlysCard extends HTMLElement {
     window.addEventListener("resize", this._onResize);
     if (window.ResizeObserver) { this._ro = new ResizeObserver(this._onResize); this._ro.observe(this); }
     setTimeout(this._onResize, 50); setTimeout(this._onResize, 600);
+  }
+  // handlinger ved tryk på kortet: tap_action, hold_action og double_tap_action (standard: ingenting)
+  _act(kind) {
+    const a = this._config && this._config[kind + "_action"];
+    return a && a.action && a.action !== "none" ? a : null;
+  }
+  _fire(kind) {
+    if (!this._act(kind)) return;
+    this.dispatchEvent(new CustomEvent("hass-action", { bubbles: true, composed: true, detail: { config: this._config, action: kind } }));
+  }
+  _initActions() {
+    const card = this.shadowRoot.querySelector("ha-card");
+    let holdT = null, held = false, tapT = null, lastUp = 0;
+    card.addEventListener("pointerdown", () => {
+      held = false; clearTimeout(holdT);
+      if (this._act("hold")) holdT = setTimeout(() => { held = true; this._fire("hold"); }, 500);
+    });
+    const cancel = () => clearTimeout(holdT);
+    card.addEventListener("pointerleave", cancel); card.addEventListener("pointercancel", cancel);
+    card.addEventListener("pointerup", () => {
+      clearTimeout(holdT);
+      if (held) return;
+      const now = Date.now();
+      if (this._act("double_tap")) {
+        if (now - lastUp < 250) { clearTimeout(tapT); lastUp = 0; this._fire("double_tap"); return; }
+        lastUp = now; tapT = setTimeout(() => this._fire("tap"), 250);
+      } else this._fire("tap");
+    });
+  }
+  _actionStyle() {
+    const any = ["tap", "hold", "double_tap"].some((k) => this._act(k));
+    const card = this.shadowRoot && this.shadowRoot.querySelector("ha-card");
+    if (card) { card.style.cursor = any ? "pointer" : ""; if (any) card.setAttribute("role", "button"); else card.removeAttribute("role"); }
   }
   disconnectedCallback() { clearInterval(this._timer); window.removeEventListener("resize", this._onResize); if (this._ro) this._ro.disconnect(); }
 
@@ -529,6 +563,7 @@ ${GARL}
       <div class="info${land ? " land" : ""}"><div class="date"></div><div class="big"></div><div class="small"></div><div class="sun"></div></div>
     </ha-card>`;
     const q = (s) => this.shadowRoot.querySelector(s);
+    this._initActions();
     this._title = q(".title"); this._info = q(".info"); this._big = q(".big"); this._small = q(".small"); this._date = q(".date"); this._sun = q(".sun");
     this._el = { clip: q("#clip"), cap: q("#cap"), glow: q("#glow"), wick: q("#wick"), ember: q("#ember"), halo: q("#halo"),
       fw: q("#fw"), ov: q("#ov"), cand: q("#cand"), smoke: q("#smoke"), ball: q("#ball"), garl: q("#garl"), garl1: q("#garl1"), garl2: q("#garl2"), wreath: q("#wreath") };
@@ -796,7 +831,7 @@ ${GARL}
   }
 
 }
-const KL_VERSION = "2.1.3";
+const KL_VERSION = "2.2.0";
 console.info(`%c CALENDAR-CANDLE-CARD %c v${KL_VERSION} `, "background:#b3261e;color:#fff;font-weight:600", "background:#333;color:#ffd894");
 if (!customElements.get("calendar-candle-card")) customElements.define("calendar-candle-card", KalenderlysCard);
 // gammelt navn, så eksisterende dashboards ikke går i stykker
@@ -844,9 +879,11 @@ class KalenderlysCardEditor extends HTMLElement {
     this._data = { ...DEFAULTS, ...rest };
     if (!this.shadowRoot) this._build();
     this._sync();
+    this._actionsForm();
   }
   set hass(h) {
     this._hass = h;
+    this._actionsForm();
     // forslag til temperatursensorer i feltet
     const dl = this.shadowRoot && this.shadowRoot.querySelector("#tsens");
     if (dl && h && !dl.childElementCount) dl.innerHTML = Object.keys(h.states).filter((id) => id.startsWith("sensor.") && h.states[id].attributes.device_class === "temperature").sort().map((id) => `<option value="${id}">${h.states[id].attributes.friendly_name || id}</option>`).join("");
@@ -867,6 +904,8 @@ class KalenderlysCardEditor extends HTMLElement {
       .txt{width:100%;margin:4px 0 8px}
       input.dt{font:inherit;color:var(--primary-text-color);background:var(--input-fill-color,var(--secondary-background-color));border:1px solid var(--divider-color,#555);border-radius:6px;padding:6px 8px;color-scheme:dark light}
       .hidden{display:none}
+      #ia{margin-bottom:10px}
+      #ia .rows{padding:8px 12px 12px}
     </style>` + SECTIONS.map(([title, icon, keys, open]) => {
       const rows = keys.map((k) => {
         if (k === "title") return customElements.get("ha-textfield")
@@ -884,7 +923,9 @@ class KalenderlysCardEditor extends HTMLElement {
       return panel
         ? `<ha-expansion-panel outlined ${open ? "expanded" : ""} header="${title}" left-chevron><ha-icon slot="leading-icon" icon="${icon}"></ha-icon><div class="rows">${rows}</div></ha-expansion-panel>`
         : `<div class="sec"><div class="hdr"><ha-icon icon="${icon}"></ha-icon>${title}</div><div class="rows">${rows}</div></div>`;
-    }).join("");
+    }).map((h, i, all) => (i === all.length - 1 ? (panel
+        ? `<ha-expansion-panel id="ia" outlined header="Interactions" left-chevron><ha-icon slot="leading-icon" icon="mdi:gesture-tap"></ha-icon><div class="rows" id="iaf"></div></ha-expansion-panel>`
+        : `<div class="sec" id="ia"><div class="hdr"><ha-icon icon="mdi:gesture-tap"></ha-icon>Interactions</div><div class="rows" id="iaf"></div></div>`) + h : h)).join("");
     r.querySelectorAll("[data-k]").forEach((el) => {
       const k = el.dataset.k;
       const ev = k === "title" ? "input" : "change";
@@ -915,6 +956,28 @@ class KalenderlysCardEditor extends HTMLElement {
     ["left", "right", "show_hearts", "garland_grows", "hanging_wreath"].forEach((k) => hide(k, lay === "portrait"));   // kun liggende
     hide("show_countdown", lay === "landscape");                                                      // kun stående
     hide("show_thermometer", !d.temperature_entity);
+  }
+  // Home Assistants egen handlingsvælger (samme som i de indbyggede kort); standard er "ingenting"
+  _actionsForm() {
+    const box = this.shadowRoot && this.shadowRoot.querySelector("#iaf");
+    if (!box || !customElements.get("ha-form")) return;
+    if (!this._af) {
+      this._af = document.createElement("ha-form");
+      this._af.schema = ["tap", "hold", "double_tap"].map((k) => ({ name: k + "_action", selector: { ui_action: { default_action: "none" } } }));
+      this._af.computeLabel = (sc) => ({ tap_action: "Tap behaviour", hold_action: "Hold behaviour", double_tap_action: "Double tap behaviour" })[sc.name];
+      this._af.addEventListener("value-changed", (ev) => {
+        ev.stopPropagation();
+        const v = ev.detail.value || {};
+        ["tap_action", "hold_action", "double_tap_action"].forEach((k) => {
+          if (v[k] && v[k].action && v[k].action !== "none") this._data[k] = v[k]; else delete this._data[k];
+        });
+        this._emit();
+      });
+      box.appendChild(this._af);
+    }
+    if (this._hass) this._af.hass = this._hass;
+    const d = this._data || {};
+    this._af.data = { tap_action: d.tap_action, hold_action: d.hold_action, double_tap_action: d.double_tap_action };
   }
   _emit() {
     const v = { ...this._data };

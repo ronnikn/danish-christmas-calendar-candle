@@ -167,6 +167,22 @@ All settings can be changed in the visual editor, or in YAML.
 | `fill_screen` | `true` | Fills the height of the screen, with the decoration at the bottom. `false` gives a fixed format |
 | `fill_margin` | `8` | Space in pixels at the bottom when `fill_screen` is on (YAML only) |
 
+### Interactions
+
+| Setting | Default | Description |
+|---|---|---|
+| `tap_action` | nothing | What happens when you tap the card, e.g. navigate to another view |
+| `hold_action` | nothing | What happens when you press and hold the card |
+| `double_tap_action` | nothing | What happens when you double tap the card |
+
+These use the standard Home Assistant actions (more info, navigate, URL, perform action, assist, nothing). Example:
+
+```yaml
+tap_action:
+  action: navigate
+  navigation_path: /lovelace/christmas
+```
+
 ### Test
 
 | Setting | Default | Description |
