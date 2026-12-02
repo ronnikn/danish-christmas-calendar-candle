@@ -40,7 +40,7 @@ Built for wall panels such as the Shelly Wall Display XL, but it works on any da
 ### Landscape layout
 
 - **Choose what stands on each side of the candle:** countdown, Advent wreath, presents, lots of presents, Christmas tree or nothing.
-- **Advent wreath** on the table. The right number of candles is lit on the Sundays of Advent, and the older candles have burnt lower than the newer ones. The Sundays are calculated automatically every year.
+- **Advent wreath** hanging in the garland (left or right), and/or on the table. The right number of candles is lit on the Sundays of Advent, and the older candles have burnt lower than the newer ones. The Sundays are calculated automatically every year.
 - **Christmas tree** that gets decorated through December: baubles, flags, straw ornaments, bows, candy canes, and fairy lights and a star on Christmas Eve.
 - **Presents** that pile up as Christmas Eve gets closer.
 - **Countdown** with the date, the outdoor temperature and the Sunday of Advent.
@@ -126,7 +126,6 @@ All settings can be changed in the visual editor, or in YAML.
 | `title` | `Kalenderlys` | Text for the title |
 | `language` | `auto` | Language of the text on the card: `auto` (follows Home Assistant), `en` or `da` |
 | `show_title` | `false` | Shows the title above the card |
-| `show_countdown` | `false` | Portrait only: shows the countdown (e.g. "11 days until Christmas Eve") and the date at the bottom of the image. In landscape, choose `countdown` for `left` or `right` instead |
 
 ### Background and snow
 
@@ -153,15 +152,17 @@ All settings can be changed in the visual editor, or in YAML.
 |---|---|---|
 | `show_wreath_sundays` | `true` | Portrait: shows the Advent wreath on the four Sundays of Advent. Landscape: lights its candles on the Sundays of Advent |
 | `show_wreath_other_days` | `false` | Also shows (portrait) or lights (landscape) the Advent wreath on the other days of Advent |
+| `hanging_wreath` | `off` | Landscape: hangs the Advent wreath in the garland, like in portrait. `off`, `left` or `right`. It is shown on the same days as in portrait, and replaces the woven heart on that side. Choose the side without the Christmas tree |
 
 ### Layout
 
 | Setting | Default | Description |
 |---|---|---|
 | `layout` | `portrait` | `portrait`, `landscape` or `auto` (landscape when the card is clearly wider than it is tall) |
+| `show_countdown` | `false` | Portrait only: shows the countdown (e.g. "11 days until Christmas Eve") and the date at the bottom of the image. In landscape, choose `countdown` for `left` or `right` instead |
 | `left` | `countdown` | Landscape: what stands to the left of the candle. `countdown`, `wreath`, `gifts`, `gifts_lots`, `tree` or `none` |
 | `right` | `wreath` | Landscape: what stands to the right of the candle. Same options as `left` |
-| `show_hearts` | `false` | Landscape: woven Christmas hearts in the outer window panes |
+| `show_hearts` | `false` | Landscape: woven Christmas hearts in the outer window panes, and one over the candle once the flame has burnt far enough down |
 | `garland_grows` | `false` | Landscape: one new decoration in the garland every day in December |
 | `fill_screen` | `true` | Fills the height of the screen, with the decoration at the bottom. `false` gives a fixed format |
 | `fill_margin` | `8` | Space in pixels at the bottom when `fill_screen` is on (YAML only) |

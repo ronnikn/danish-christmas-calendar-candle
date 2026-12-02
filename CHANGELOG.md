@@ -1,5 +1,24 @@
 # Changelog
 
+## 2.1.3 – 2026-12-02
+
+- The visual editor: "Show countdown" has moved to the Layout section, next to the orientation it applies to.
+- When the woven heart hangs over the candle, the big ball in the middle of the garland moves a little to the side, so they don't hang straight under each other.
+
+## 2.1.2 – 2026-12-02
+
+- The hanging Advent wreath in landscape is 10 % larger.
+
+## 2.1.1 – 2026-12-02
+
+- The hanging Advent wreath in landscape is 15 % larger and hangs higher, so its bow sits in the garland instead of under the garland's own bow.
+- Woven hearts: in landscape, a third heart hangs over the candle once the flame has burnt far enough down not to reach it.
+- No garland decorations hang behind the hanging Advent wreath.
+
+## 2.1.0 – 2026-12-02
+
+- New setting `hanging_wreath`: in landscape, the Advent wreath can hang in the garland on the left or right, like in portrait.
+
 ## 2.0.3 – 2026-12-01
 
 - Santa, the reindeer and the elf come by 25 % more often.
