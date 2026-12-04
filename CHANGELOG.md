@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.3.0 – 2026-12-04
+
+- New setting `weather_entity`: choose a weather entity, and the snow only falls in the window when the weather is `snowy` or `snowy-rainy`. Without a weather entity, it snows as before.
+
 ## 2.2.0 – 2026-12-02
 
 - New **Interactions** section in the visual editor: choose what happens when you tap, hold or double tap the card (`tap_action`, `hold_action`, `double_tap_action`). Uses the standard Home Assistant actions. The default is nothing, as before.

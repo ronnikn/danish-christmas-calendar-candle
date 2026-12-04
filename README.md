@@ -111,6 +111,60 @@ garland_grows: true
 show_hearts: true
 ```
 
+All options, with their default values (comments show the other choices):
+
+```yaml
+type: custom:calendar-candle-card
+
+# Title and text
+title: Kalenderlys
+language: auto                  # auto, en or da
+show_title: false
+
+# Background and snow
+show_window: true
+show_garland: true
+show_snow: true
+weather_entity: weather.home    # optional: snow only when the weather is snowy
+snow_animation: true
+show_visitors: false
+frost: "off"                    # off, random or cold
+temperature_entity: sensor.outdoor_temperature   # optional
+show_thermometer: true
+
+# Flames
+flame_animation: true
+
+# Advent wreath
+show_wreath_sundays: true
+show_wreath_other_days: false
+hanging_wreath: "off"           # landscape: off, left or right
+
+# Layout
+layout: portrait                # portrait, landscape or auto
+show_countdown: false           # portrait
+left: countdown                 # landscape: countdown, wreath, gifts, gifts_lots, tree or none
+right: wreath                   # landscape: same choices as left
+show_hearts: false              # landscape
+garland_grows: false            # landscape
+fill_screen: true
+fill_margin: 8
+
+# Interactions
+tap_action:
+  action: none                  # none, more-info, navigate, url, perform-action or assist
+hold_action:
+  action: none
+double_tap_action:
+  action: none
+
+# Test
+use_test_date: false
+test_date: "2026-12-13 18:00"
+```
+
+`weather_entity` and `temperature_entity` are optional. Leave them out if you don't have them. `off` is in quotes, because YAML would otherwise read it as `false`.
+
 > The old type `custom:kalenderlys-card` from earlier versions still works.
 
 **Tip for wall panels:** put the card on its own view with the **Panel** view type, so it fills the whole screen.
@@ -134,6 +188,7 @@ All settings can be changed in the visual editor, or in YAML.
 | `show_window` | `true` | Window with a winter evening in the background. `false` gives a dark background |
 | `show_garland` | `true` | Garland at the top. In portrait, the Advent wreath hangs in the garland, so it is hidden too when the garland is off |
 | `show_snow` | `true` | Snow in the window |
+| `weather_entity` | – | Weather entity, e.g. `weather.home`. When set, the snow only falls when its state is `snowy` or `snowy-rainy` |
 | `snow_animation` | `true` | The snow falls. `false` makes it still |
 | `show_visitors` | `false` | Snowman, Santa, reindeer, elf and sleigh outside the window (25 November – 6 January) |
 | `frost` | `off` | Frost on the glass: `off`, `random` (random days) or `cold` (when `temperature_entity` is below 0 °C; random days without a sensor) |
