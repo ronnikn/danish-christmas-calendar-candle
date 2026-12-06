@@ -1,5 +1,20 @@
 # Changelog
 
+## 2.4.0 – 2026-12-06
+
+- The Advent wreath is now always lit on the Sundays of Advent. The setting "Light the Advent wreath on Advent Sundays" (`show_wreath_sundays`) is removed. Use "Light the Advent wreath on the other days of Advent" (`show_wreath_other_days`) to light it on the other days too.
+- Fixed: "Fill screen height" could stop short on narrow, tall screens in landscape.
+
+## 2.3.2 – 2026-12-06
+
+- Fixed: in landscape, the Advent wreath next to the candle disappeared when both "Light the Advent wreath" settings were turned off.
+
+## 2.3.1 – 2026-12-06
+
+- Landscape: the hanging Advent wreath is always there when chosen, like the wreath on the table. "Advent Sundays" and "other days of Advent" now decide when the candles burn, on both wreaths.
+- Landscape: the hanging Advent wreath stays when the garland is turned off.
+- The two Advent wreath settings are renamed "Light the Advent wreath on Advent Sundays" and "Light the Advent wreath on the other days of Advent". In portrait they work as before.
+
 ## 2.3.0 – 2026-12-04
 
 - New setting `weather_entity`: choose a weather entity, and the snow only falls in the window when the weather is `snowy` or `snowy-rainy`. Without a weather entity, it snows as before.

@@ -136,7 +136,6 @@ show_thermometer: true
 flame_animation: true
 
 # Advent wreath
-show_wreath_sundays: true
 show_wreath_other_days: false
 hanging_wreath: "off"           # landscape: off, left or right
 
@@ -186,7 +185,7 @@ All settings can be changed in the visual editor, or in YAML.
 | Setting | Default | Description |
 |---|---|---|
 | `show_window` | `true` | Window with a winter evening in the background. `false` gives a dark background |
-| `show_garland` | `true` | Garland at the top. In portrait, the Advent wreath hangs in the garland, so it is hidden too when the garland is off |
+| `show_garland` | `true` | Garland at the top. In portrait, the Advent wreath hangs in the garland, so it is hidden too when the garland is off. In landscape, the hanging wreath stays |
 | `show_snow` | `true` | Snow in the window |
 | `weather_entity` | – | Weather entity, e.g. `weather.home`. When set, the snow only falls when its state is `snowy` or `snowy-rainy` |
 | `snow_animation` | `true` | The snow falls. `false` makes it still |
@@ -205,9 +204,8 @@ All settings can be changed in the visual editor, or in YAML.
 
 | Setting | Default | Description |
 |---|---|---|
-| `show_wreath_sundays` | `true` | Portrait: shows the Advent wreath on the four Sundays of Advent. Landscape: lights its candles on the Sundays of Advent |
-| `show_wreath_other_days` | `false` | Also shows (portrait) or lights (landscape) the Advent wreath on the other days of Advent |
-| `hanging_wreath` | `off` | Landscape: hangs the Advent wreath in the garland, like in portrait. `off`, `left` or `right`. It is shown on the same days as in portrait, and replaces the woven heart on that side. Choose the side without the Christmas tree |
+| `show_wreath_other_days` | `false` | The Advent wreath is always lit on the four Sundays of Advent. Turn this on to light it on the other days of Advent too. In portrait, the wreath is only shown when it is lit. In landscape, the wreath (on the table and/or in the garland) is always there, and this only decides when its candles burn |
+| `hanging_wreath` | `off` | Landscape: hangs the Advent wreath in the garland, like in portrait. `off`, `left` or `right`. It replaces the woven heart on that side, and stays even if the garland is turned off. Choose the side without the Christmas tree |
 
 ### Layout
 

@@ -98,6 +98,7 @@ class KalenderlysCard extends HTMLElement {
     // nyeste navn først, derefter ældre navne
     const pick = (...keys) => { for (const k of keys) if (config[k] !== undefined && config[k] !== null && config[k] !== "") return config[k]; return undefined; };
     c.show_wreath_sundays = b(pick("show_wreath_sundays", "show_wreath_advent"), !(config.advent_wreath === false || config.advent_wreath === "false"));
+    c.show_wreath_sundays = true;   // på adventssøndagene brænder kransens lys altid
     c.show_wreath_other_days = b(pick("show_wreath_other_days", "show_wreath_otherdays"), config.advent_wreath === "always" || b(config.wreath_all_advent, false));
     c.show_window = b(pick("show_window", "window"), true); c.window = c.show_window;
     c.show_garland = b(pick("show_garland", "garland"), true); c.garland = c.show_garland;
@@ -116,7 +117,7 @@ class KalenderlysCard extends HTMLElement {
     c.frost = ["random", "cold"].includes(config.frost) ? config.frost : "off";
     const slot = (v, d) => (SLOT_ITEMS.includes(v) ? v : d);
     c.left = slot(config.left, c._cd_set && !c.show_countdown ? "none" : "countdown");
-    c.right = slot(config.right, config.show_wreath_sundays === false && !c.show_wreath_other_days ? "none" : "wreath");
+    c.right = slot(config.right, "wreath");   // kransen ved siden af lyset afhænger ikke af, hvornår lysene brænder
     if (c.right === c.left && c.left !== "none") c.right = "none";
     const md = pick("test_date", "use_manual_date", "demo_date");
     c.use_test_date = b(config.use_test_date, !!md);
@@ -341,11 +342,11 @@ class KalenderlysCard extends HTMLElement {
     const HWX = hwSide === "left" || hwSide === "right" ? HW_X[hwSide] - X0 - 876 : null;
     this._hwx = HWX;
     const GARL = land
-      ? `<g id="garl1">${[-1024, 0, 1024].map((x) => `<image href="${IMG.garland2}" x="${x}" y="${OY}" width="1024" height="359.5"/>`).join("")}${this._config.garland_grows ? ORN.items.map((o, i) => {
+      ? `<g id="garl1"><g id="gtiles">${[-1024, 0, 1024].map((x) => `<image href="${IMG.garland2}" x="${x}" y="${OY}" width="1024" height="359.5"/>`).join("")}${this._config.garland_grows ? ORN.items.map((o, i) => {
           const m = ORN.sprites[o.s], x = o.x - LX0, bow = o.s === "bow";
           if (HWX !== null && Math.abs(o.x - HW_X[hwSide]) < 175) return "";   // ingen pynt bag den hængende krans
           return `<g id="orn${i}" style="display:none">${bow ? "" : `<line x1="${x}" y1="${o.ry + OY}" x2="${x}" y2="${o.y + OY + 4}" stroke="#c9b48a" stroke-width="1.4" opacity=".7"/>`}<image href="${IMG["o_" + o.s]}" x="${x - m.dw / 2}" y="${o.y + OY}" width="${m.dw}" height="${m.dh}"/></g>`;
-        }).join("") : ""}${HWX !== null ? `<g id="hwreath" style="transition:opacity 1.5s" opacity="0" transform="${hwT(HWX)}">
+        }).join("") : ""}</g>${HWX !== null ? `<g id="hwreath" style="transition:opacity 1.5s" opacity="0" transform="${hwT(HWX)}">
                 <image href="${IMG.wrib}" x="757" y="48" width="238.7" height="424.6"/>
                 <g clip-path="url(#${u}wcc0)"><g id="hwc0"><image href="${IMG.wc0}" x="757" y="48" width="238.7" height="424.6"/><path d="M801.6 260.5 Q802.1 256.5 803.1 253.5" stroke="#2a1d12" stroke-width="2" fill="none"/></g></g>
                 <g clip-path="url(#${u}wcc1)"><g id="hwc1"><image href="${IMG.wc1}" x="757" y="48" width="238.7" height="424.6"/><path d="M842.5 257.7 Q843.0 253.7 844.0 250.7" stroke="#2a1d12" stroke-width="2" fill="none"/></g></g>
@@ -651,7 +652,7 @@ ${GARL}
       if (al !== this._autoLand) { this._autoLand = al; this._build(al); this.setConfig(this._rawConfig || {}); requestAnimationFrame(() => this._layout()); return; }
     }
     if (c.fill !== false && !this._preview) {
-      if (w > 0 && avail > 0) E = Math.max(0, Math.min(2000, Math.round(this._VW * avail / w - VH)));
+      if (w > 0 && avail > 0) E = Math.max(0, Math.min(8000, Math.round(this._VW * avail / w - VH)));
     }
     if (this._land && w > 0) this._info.style.fontSize = (w / this._VW * 44).toFixed(1) + "px";
     this._sizeSnow(E);
@@ -765,7 +766,12 @@ ${GARL}
     // tal på lyset kun i december
     this.shadowRoot.querySelector("#body").setAttribute("href", st.phase === "before" ? IMG.plain : IMG.strip);
     // guirlande altid; midterkuglen kommer først, når flammen er brændt så langt ned, at den ikke rammer kuglen
-    e.garl.style.display = this._config.garland === false ? "none" : "";
+    const gOff = this._config.garland === false;
+    if (this._land) {   // liggende: guirlanden kan slås fra, uden at den hængende krans forsvinder
+      e.garl.style.display = "";
+      const gt = this.shadowRoot.querySelector("#gtiles"); if (gt) gt.style.display = gOff ? "none" : "";
+      e.ball.style.display = gOff ? "none" : "";
+    } else e.garl.style.display = gOff ? "none" : "";
     e.ball.setAttribute("opacity", dy + E > 208 ? "1" : "0");
     // liggende: julehjertet over lyset kommer, når flammen er brændt så langt ned, at den ikke rammer det
     const hm = this.shadowRoot.querySelector("#hmid"), hmOn = !!hm && dy + E > 400;
@@ -803,11 +809,11 @@ ${GARL}
     this._wOff.forEach((o, i) => { const w = this.shadowRoot.querySelector("#wc" + i); if (w) w.setAttribute("transform", `translate(0,${o.toFixed(1)})`); });
     this._placeWF();
     const hwr = this.shadowRoot.querySelector("#hwreath"), hwfs = this.shadowRoot.querySelector("#hwfs");
-    this._hwOn = !!(land && hwr && av.show);
+    this._hwOn = !!(land && hwr && av.show);   // lysene brænder
     if (hwr) {
-      hwr.setAttribute("opacity", this._hwOn ? "1" : "0");
-      const HSTEP = 7 * 238.7 / 172;
-      this._hwOff = [0, 1, 2, 3].map((i) => (i < av.n ? (av.n - 1 - i) * HSTEP : 0));
+      hwr.setAttribute("opacity", "1");   // liggende: kransen hænger der altid, når den er valgt
+      const HSTEP = 7 * 238.7 / 172, hb = av.burnt;
+      this._hwOff = [0, 1, 2, 3].map((i) => (i < hb ? (hb - (av.show && av.n === hb ? 1 : 0) - i) * HSTEP : 0));
       this._hwOff.forEach((o, i) => { const w = this.shadowRoot.querySelector("#hwc" + i); if (w) w.setAttribute("transform", `translate(0,${o.toFixed(1)})`); });
     }
     hwfs.style.display = this._hwOn ? "" : "none";
@@ -841,7 +847,7 @@ ${GARL}
   }
 
 }
-const KL_VERSION = "2.3.0";
+const KL_VERSION = "2.4.0";
 console.info(`%c CALENDAR-CANDLE-CARD %c v${KL_VERSION} `, "background:#b3261e;color:#fff;font-weight:600", "background:#333;color:#ffd894");
 if (!customElements.get("calendar-candle-card")) customElements.define("calendar-candle-card", KalenderlysCard);
 // gammelt navn, så eksisterende dashboards ikke går i stykker
@@ -853,7 +859,7 @@ const LABELS = {
   title: "Title", language: "Card language", show_title: "Show title", show_countdown: "Show countdown",
   show_window: "Show window", show_garland: "Show garland", show_snow: "Show snow", weather_entity: "Only snow when the weather is snowy (weather entity)", snow_animation: "Falling snow",
   flame_animation: "Flickering flames", temperature_entity: "Outdoor temperature (sensor)", show_thermometer: "Show thermometer on the window", fill_screen: "Fill screen height", layout: "Orientation", left: "Left of the candle", right: "Right of the candle",
-  show_hearts: "Woven hearts in the window", hanging_wreath: "Advent wreath in the garland", show_visitors: "Visitors outside (snowman, Santa, reindeer, elf, sleigh)", frost: "Frost on the glass", garland_grows: "Garland gets more decorations each day", show_wreath_sundays: "Advent wreath on Advent Sundays", show_wreath_other_days: "Advent wreath on other Advent days",
+  show_hearts: "Woven hearts in the window", hanging_wreath: "Advent wreath in the garland", show_visitors: "Visitors outside (snowman, Santa, reindeer, elf, sleigh)", frost: "Frost on the glass", garland_grows: "Garland gets more decorations each day", show_wreath_sundays: "Light the Advent wreath on Advent Sundays", show_wreath_other_days: "Light the Advent wreath on the other days of Advent",
   use_test_date: "Use test date", test_date: "Test date and time",
 };
 const B = (name) => ({ name, selector: { boolean: {} } });
@@ -872,7 +878,7 @@ const SECTIONS = [
   ["Title and text", "mdi:format-title", ["title", "language", "show_title"], true],
   ["Background and snow", "mdi:window-closed-variant", ["show_window", "show_garland", "show_snow", "weather_entity", "snow_animation", "show_visitors", "frost", "temperature_entity", "show_thermometer"], true],
   ["Flames", "mdi:candle", ["flame_animation"], true],
-  ["Advent wreath", "mdi:circle-double", ["show_wreath_sundays", "show_wreath_other_days", "hanging_wreath"], true],
+  ["Advent wreath", "mdi:circle-double", ["show_wreath_other_days", "hanging_wreath"], true],
   ["Layout", "mdi:fit-to-screen-outline", ["layout", "show_countdown", "left", "right", "show_hearts", "garland_grows", "fill_screen"], true],
   ["Test", "mdi:calendar-clock", ["use_test_date", "test_date"], false],
 ];
