@@ -13,7 +13,8 @@
   input,select,button{font:inherit;color:#e1e1e1;background:#2a2a2a;border:1px solid #555;border-radius:6px;padding:5px 8px}
   button{cursor:pointer}
   .chips{display:flex;flex-wrap:wrap;gap:6px}
-  #stage{border:1px dashed #333;border-radius:14px;padding:8px;resize:both;overflow:hidden;width:1100px;height:640px;max-width:100%}
+  #stage{border:1px dashed #333;border-radius:14px;padding:8px;resize:both;overflow:hidden;width:100%;height:calc(100vh - 38px);max-width:100%}
+  #wrap{margin:0 auto}
   #yaml{white-space:pre;background:#1b1b1b;border:1px solid #333;border-radius:8px;padding:10px;font:12px ui-monospace,monospace;max-height:220px;overflow:auto}
   #log{font:12px ui-monospace,monospace;color:#8fc}
   small{color:#9b9b9b}
@@ -684,7 +685,7 @@ ${GARL}
       if (al !== this._autoLand) { this._autoLand = al; this._build(al); this.setConfig(this._rawConfig || {}); requestAnimationFrame(() => this._layout()); return; }
     }
     if (c.fill !== false && !this._preview) {
-      if (w > 0 && avail > 0) E = Math.max(0, Math.min(2000, Math.round(this._VW * avail / w - VH)));
+      if (w > 0 && avail > 0) E = Math.max(0, Math.min(8000, Math.round(this._VW * avail / w - VH)));
     }
     if (this._land && w > 0) this._info.style.fontSize = (w / this._VW * 44).toFixed(1) + "px";
     this._sizeSnow(E);
@@ -1077,6 +1078,7 @@ window.customCards.push({ type: "calendar-candle-card", name: "Danish Christmas 
 
   <div class="box"><h2>Card size</h2>
     <div class="chips">
+      <button data-w="" data-h="">Fill window</button>
       <button data-w="1100" data-h="640">Landscape 16:9</button>
       <button data-w="1024" data-h="640">Landscape 16:10</button>
       <button data-w="420" data-h="720">Portrait</button>
@@ -1119,7 +1121,11 @@ const toYaml = (o, ind = '') => Object.entries(o).map(([k, v]) => v && typeof v 
 function apply() {
   const c = { ...cfg };
   if ($('#real').checked) { delete c.use_test_date; delete c.test_date; }
-  c.fill_height = $('#stage').clientHeight - 16;   // fill the dashed frame instead of the browser window
+  const fw = $('#stage').clientWidth - 16, fh = $('#stage').clientHeight - 16;
+  c.fill_height = fh;   // fill the dashed frame instead of the browser window
+  // a portrait card is as wide as its column; in a wide frame, use a column that fits the frame's height (like a portrait panel)
+  const portrait = (c.layout || 'portrait') === 'portrait' || (c.layout === 'auto' && fw / fh <= 1.15);
+  $('#wrap').style.width = portrait ? Math.min(fw, Math.floor(fh * 1024 / 1452)) + 'px' : '100%';
   card.setConfig(c);
   card.hass = hass(); ed.hass = hass();
   const shown = { ...cfg }; if ($('#real').checked) { delete shown.use_test_date; delete shown.test_date; }
@@ -1133,7 +1139,7 @@ $('#dt').addEventListener('change', (e) => setDate(e.target.value));
 $('#real').addEventListener('change', apply);
 document.querySelectorAll('[data-d]').forEach((b) => b.onclick = () => setDate(b.dataset.d));
 document.querySelectorAll('[data-s]').forEach((b) => b.onclick = () => { const d = new Date(($('#dt').value || fmt(new Date()))); d.setMinutes(d.getMinutes() + Number(b.dataset.s)); setDate(fmt(d)); });
-document.querySelectorAll('[data-w]').forEach((b) => b.onclick = () => { $('#stage').style.width = b.dataset.w + 'px'; $('#stage').style.height = b.dataset.h + 'px'; });
+document.querySelectorAll('[data-w]').forEach((b) => b.onclick = () => { $('#stage').style.width = b.dataset.w ? b.dataset.w + 'px' : ''; $('#stage').style.height = b.dataset.h ? b.dataset.h + 'px' : ''; });
 ['#temp', '#wx', '#hl'].forEach((s) => $(s).addEventListener('change', apply));
 $('#temp').addEventListener('input', apply);
 $('#copy').onclick = () => navigator.clipboard && navigator.clipboard.writeText($('#yaml').textContent);
