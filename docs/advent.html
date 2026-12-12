@@ -1054,7 +1054,7 @@ window.customCards.push({ type: "calendar-candle-card", name: "Danish Christmas 
 
   <div class="box"><h2>Date and time</h2>
     <div class="r"><span>Date and time</span><input type="datetime-local" id="dt"></div>
-    <div class="r"><span>Real time</span><input type="checkbox" id="real"></div>
+    <div class="r"><span>Real time</span><input type="checkbox" id="real" checked></div>
     <div class="chips">
       <button data-d="2026-11-29T18:00">1st Advent</button>
       <button data-d="2026-12-01T07:59">1 Dec 07:59</button>
@@ -1107,7 +1107,7 @@ window.customCards.push({ type: "calendar-candle-card", name: "Danish Christmas 
 <div id="main"><div id="stage"><div id="wrap"></div></div></div>
 <script>
 const $ = (s) => document.querySelector(s);
-let cfg = { type: 'custom:calendar-candle-card', layout: 'landscape', temperature_entity: 'sensor.outdoor_temperature', use_test_date: true, test_date: '2026-12-13 18:12' };
+let cfg = { type: 'custom:calendar-candle-card', layout: 'landscape' };   // starts on today's date and time
 const card = document.createElement('calendar-candle-card');
 $('#wrap').appendChild(card);
 const ed = document.createElement('calendar-candle-card-editor');
@@ -1130,7 +1130,7 @@ function apply() {
   card.hass = hass(); ed.hass = hass();
   const shown = { ...cfg }; if ($('#real').checked) { delete shown.use_test_date; delete shown.test_date; }
   $('#yaml').textContent = toYaml(shown);
-  if (cfg.test_date) $('#dt').value = cfg.test_date.replace(' ', 'T');
+  $('#dt').value = !$('#real').checked && cfg.test_date ? cfg.test_date.replace(' ', 'T') : fmt(new Date());
 }
 ed.setConfig(cfg);
 ed.addEventListener('config-changed', (e) => { cfg = e.detail.config; apply(); });
@@ -1146,7 +1146,9 @@ $('#copy').onclick = () => navigator.clipboard && navigator.clipboard.writeText(
 window.addEventListener('hass-action', (e) => { $('#log').textContent = new Date().toLocaleTimeString() + ' – ' + e.detail.action + ': ' + JSON.stringify(e.detail.config[e.detail.action + '_action']); });
 // "fill screen height" measures the window: make the card fill the dashed frame instead
 let rT; new ResizeObserver(() => { clearTimeout(rT); rT = setTimeout(() => { apply(); window.dispatchEvent(new Event('resize')); }, 80); }).observe($('#stage'));
+document.body.classList.add('closed');   // settings panel starts closed
 $('#tog').onclick = () => { document.body.classList.toggle('closed'); setTimeout(() => window.dispatchEvent(new Event('resize')), 50); };
 apply();
+setInterval(() => { if ($('#real').checked) $('#dt').value = fmt(new Date()); }, 30000);
 </script>
 </body></html>
