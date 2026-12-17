@@ -17,7 +17,7 @@
  *  layout: portrait               # portrait (stående), landscape (liggende) eller auto
  *  use_test_date: false           # brug testdatoen nedenfor i stedet for dagens dato
  *  test_date: ""                  # kun til test: fast dato/tid, fx "2026-12-13 18:00"
- *  new_year: false               # nytårstema 27. december – 1. januar (bordbombe, raketter, rådhustårn)
+ *  new_year: true                # nytårstema 27. december – 1. januar (bordbombe, raketter, rådhustårn)
  *  ny_top: gold_silver            # pynt i toppen: gold_silver eller colorful
  *  ny_bomb: gold                  # bordbombe: gold eller silver
  *  ny_tower: true                 # rådhustårn med ur bag ruden
@@ -43,7 +43,7 @@ const NY_BOMB_IMG = {
 };
 const OY = 50;                 // beskæring af billedets top
 const DEFAULTS = { title: "Kalenderlys", show_title: false, show_countdown: false, show_window: true, show_garland: true, show_snow: true,
-  snow_animation: true, flame_animation: true, show_wreath_sundays: true, show_wreath_other_days: false, fill_screen: false, use_test_date: false, test_date: "", temperature_entity: "", weather_entity: "", show_hearts: false, hanging_wreath: "off", new_year: false, ny_tower: true, ny_tower_blur: 4, ny_top: "gold_silver", ny_bomb: "gold", ny_portrait: "left", ny_left: "countdown", ny_right: "champagne", show_thermometer: true, language: "auto", garland_grows: false, show_visitors: false, frost: "off", layout: "portrait", left: "countdown", right: "wreath",
+  snow_animation: true, flame_animation: true, show_wreath_sundays: true, show_wreath_other_days: false, fill_screen: false, use_test_date: false, test_date: "", temperature_entity: "", weather_entity: "", show_hearts: false, hanging_wreath: "off", new_year: true, ny_tower: true, ny_tower_blur: 4, ny_top: "gold_silver", ny_bomb: "gold", ny_portrait: "left", ny_left: "countdown", ny_right: "champagne", show_thermometer: true, language: "auto", garland_grows: false, show_visitors: false, frost: "off", layout: "portrait", left: "countdown", right: "wreath",
   unlit_before_december: false };
 const VW = 1024, VH = 1452;    // viewBox (grundhøjde; kortet kan blive højere for at fylde skærmen)
 const WRY = [257.5, 254.7, 260.3, 257.5];
@@ -178,7 +178,7 @@ class KalenderlysCard extends HTMLElement {
     // pladserne til venstre og højre for lyset (kun liggende format)
     c.temperature_entity = typeof config.temperature_entity === "string" ? config.temperature_entity.trim() : "";
     c.show_hearts = b(config.show_hearts, false);
-    c.new_year = b(config.new_year, false);
+    c.new_year = b(config.new_year, true);
     c.ny_tower = b(config.ny_tower, true);
     c.ny_tower_blur = config.ny_tower_blur === undefined ? 4 : Math.max(0, Math.min(20, Number(config.ny_tower_blur) || 0));
     c.ny_tower_zoom = config.ny_tower_zoom === undefined ? undefined : Math.max(1, Math.min(2.2, Number(config.ny_tower_zoom) || 1));   // standard: 170 % liggende, 165 % stående
@@ -1383,7 +1383,7 @@ ${GARL}
   }
 
 }
-const KL_VERSION = "2.5.0";
+const KL_VERSION = "2.5.1";
 console.info(`%c CALENDAR-CANDLE-CARD %c v${KL_VERSION} `, "background:#b3261e;color:#fff;font-weight:600", "background:#333;color:#ffd894");
 if (!customElements.get("calendar-candle-card")) customElements.define("calendar-candle-card", KalenderlysCard);
 // gammelt navn, så eksisterende dashboards ikke går i stykker

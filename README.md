@@ -4,7 +4,7 @@ A photorealistic Danish *kalenderlys* (advent calendar candle) for your Home Ass
 
 Use it as a tall card (portrait), or as a wide Christmas window (landscape) with an Advent wreath, a Christmas tree, presents and a countdown next to the candle.
 
-After Christmas, an optional New Year theme takes over from 27 December: a Danish table bomb (*bordbombe*) with a fuse that burns down to midnight, fireworks over the town hall clock, and "Happy New Year" in sparks.
+After Christmas, a New Year theme takes over from 27 December: a Danish table bomb (*bordbombe*) with a fuse that burns down to midnight, fireworks over the town hall clock, and "Happy New Year" in sparks.
 
 Built for wall panels such as the Shelly Wall Display XL, but it works on any dashboard.
 
@@ -51,9 +51,9 @@ Built for wall panels such as the Shelly Wall Display XL, but it works on any da
 - **Presents** that pile up as Christmas Eve gets closer.
 - **Countdown** with the date, the outdoor temperature and the Sunday of Advent.
 
-### New Year theme (optional)
+### New Year theme
 
-- **From 27 December to 1 January** the card switches to New Year. Turn it on with `new_year: true`.
+- **From 27 December to 1 January** the card switches to New Year. It is on by default. Turn it off with `new_year: false`.
 - **Table bomb with a burning fuse.** The fuse burns down slowly from 27 December and reaches the bomb at midnight on New Year's Eve. Gold or silver.
 - **Midnight.** The bomb explodes with confetti that lands on the table, and "Happy New Year" (or "Godt nytår") with the year is written in sparks until 07:00.
 - **Countdown to New Year.** Days until New Year, then hours and minutes on New Year's Eve, and seconds in the last minute.
@@ -141,7 +141,6 @@ A New Year example:
 ```yaml
 type: custom:calendar-candle-card
 layout: landscape
-new_year: true
 ny_bomb: silver
 ny_right: kransekage
 ```
@@ -169,7 +168,7 @@ flame_animation: true
 show_visitors: false
 
 # New Year (27 December – 1 January)
-new_year: false
+new_year: true
 ny_top: gold_silver             # gold_silver or colorful
 ny_bomb: gold                   # gold or silver
 ny_tower: true
@@ -243,7 +242,7 @@ All settings can be changed in the visual editor, or in YAML.
 
 | Setting | Default | Description |
 |---|---|---|
-| `new_year` | `false` | New Year theme from 27 December to 1 January. The candle, the garland and the Christmas decorations are replaced by the table bomb and New Year decorations |
+| `new_year` | `true` | New Year theme from 27 December to 1 January. `false` keeps the Christmas window (with the burnt-down candle) until January. The candle, the garland and the Christmas decorations are replaced by the table bomb and New Year decorations |
 | `ny_top` | `gold_silver` | Decoration at the top: `gold_silver` (gold, silver and black) or `colorful` (colourful streamers) |
 | `ny_bomb` | `gold` | The table bomb: `gold` or `silver` |
 | `ny_tower` | `true` | The town hall tower with a clock behind the window. The clock shows the real time |
@@ -331,7 +330,7 @@ Visitors appear from 25 November to 6 January.
 
 The visitors are chosen from the date and time, so all screens show the same thing at the same time.
 
-### New Year (`new_year`)
+### New Year
 
 | When | What happens |
 |---|---|

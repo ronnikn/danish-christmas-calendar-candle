@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.5.1 – 2026-12-17
+
+- **The New Year theme is now on by default** (`new_year: true`). From 27 December to 1 January the card shows the table bomb, fireworks and the New Year countdown. To keep the Christmas window until January, set `new_year: false`, or turn off **New Year theme** in the editor.
+
 ## 2.5.0 – 2026-12-17
 
 ### New: New Year theme
