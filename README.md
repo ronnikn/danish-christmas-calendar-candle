@@ -4,9 +4,11 @@ A photorealistic Danish *kalenderlys* (advent calendar candle) for your Home Ass
 
 Use it as a tall card (portrait), or as a wide Christmas window (landscape) with an Advent wreath, a Christmas tree, presents and a countdown next to the candle.
 
+After Christmas, an optional New Year theme takes over from 27 December: a Danish table bomb (*bordbombe*) with a fuse that burns down to midnight, fireworks over the town hall clock, and "Happy New Year" in sparks.
+
 Built for wall panels such as the Shelly Wall Display XL, but it works on any dashboard.
 
-[![Open your Home Assistant instance and open this repository in HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=ronnikn&repository=danish-christmas-calendar-candle&category=plugin)
+[![Open your Home Assistant instance and open this repository in the Marketplace (HACS).](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=ronnikn&repository=danish-christmas-calendar-candle&category=plugin)
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/ronnikn/danish-christmas-calendar-candle/main/images/landscape.jpg" alt="Landscape layout with countdown, candle and Christmas tree" width="800">
@@ -18,6 +20,10 @@ Built for wall panels such as the Shelly Wall Display XL, but it works on any da
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/ronnikn/danish-christmas-calendar-candle/main/images/before-and-advent.png" alt="Portrait layout before December (left) and on the 3rd Sunday of Advent (right)" width="640">
+</p>
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/ronnikn/danish-christmas-calendar-candle/main/images/newyear.jpg" alt="New Year theme at midnight: the table bomb has exploded, with fireworks and Happy New Year in sparks" width="800">
 </p>
 
 ## Features
@@ -45,26 +51,45 @@ Built for wall panels such as the Shelly Wall Display XL, but it works on any da
 - **Presents** that pile up as Christmas Eve gets closer.
 - **Countdown** with the date, the outdoor temperature and the Sunday of Advent.
 
+### New Year theme (optional)
+
+- **From 27 December to 1 January** the card switches to New Year. Turn it on with `new_year: true`.
+- **Table bomb with a burning fuse.** The fuse burns down slowly from 27 December and reaches the bomb at midnight on New Year's Eve. Gold or silver.
+- **Midnight.** The bomb explodes with confetti that lands on the table, and "Happy New Year" (or "Godt nytår") with the year is written in sparks until 07:00.
+- **Countdown to New Year.** Days until New Year, then hours and minutes on New Year's Eve, and seconds in the last minute.
+- **Clear night with fireworks.** Random rockets, more and more as midnight gets closer, and the most in the first minutes of the new year.
+- **Town hall tower** with a clock that shows the real time (optional, can be blurred and resized).
+- **Next to the bomb (landscape):** countdown, champagne with rising bubbles and a cork that pops at midnight, or kransekage with sparklers.
+- **Decoration at the top:** gold, silver and black, or colourful streamers.
+
 ### General
 
 - **Portrait, landscape or automatic.** Automatic picks the layout from the shape of the card.
 - **Danish or English text.** Follows the Home Assistant language by default.
-- **Fills the screen.** The window stretches to fill the space above the decoration.
+- **Fills the screen (optional).** The window stretches to fill the space above the decoration.
 - **Light on the hardware.** All animation runs on the GPU (CSS transforms), so it also runs smoothly on small wall panels.
 - **Visual editor** with all settings. No YAML needed.
 - **Self-contained.** One JavaScript file with all images built in. It needs no internet access. A temperature sensor is optional.
 
 ## Installation
 
-### Option 1: HACS (recommended)
+### Option 1: Marketplace / HACS (recommended)
+
+Since Home Assistant 2026.11, HACS is built into Home Assistant as the **Marketplace** (**Settings → Marketplace**). On older versions, use HACS as before.
 
 **With the link:**
 
-1. Click the **Open in HACS** button above. Home Assistant opens with the repository ready in HACS.
+1. Click the button at the top of this page. Home Assistant opens the repository in the Marketplace (or in HACS on older versions).
 2. Click **Download**, and download the latest version.
 3. Reload the browser (Ctrl+F5).
 
-**Manually in HACS:**
+**Manually, Home Assistant 2026.11 or newer (Marketplace):**
+
+1. Go to **Settings → Marketplace**.
+2. Choose **Add from link**, and enter `https://github.com/ronnikn/danish-christmas-calendar-candle`.
+3. Download the card, and reload the browser (Ctrl+F5).
+
+**Manually, Home Assistant 2026.10 or older (HACS):**
 
 1. In Home Assistant, go to **HACS**.
 2. Click **⋮** in the top-right corner, and choose **Custom repositories**.
@@ -74,7 +99,7 @@ Built for wall panels such as the Shelly Wall Display XL, but it works on any da
 4. Search for **Danish Christmas Calendar Candle** in HACS, and click **Download**.
 5. Reload the browser (Ctrl+F5).
 
-HACS adds the resource to your dashboards automatically.
+The Marketplace and HACS add the resource to your dashboards automatically. If you manage dashboard resources in YAML, add it yourself as described under manual installation.
 
 ### Option 2: Manual installation
 
@@ -111,43 +136,62 @@ garland_grows: true
 show_hearts: true
 ```
 
+A New Year example:
+
+```yaml
+type: custom:calendar-candle-card
+layout: landscape
+new_year: true
+ny_bomb: silver
+ny_right: kransekage
+```
+
 All options, with their default values (comments show the other choices):
 
 ```yaml
 type: custom:calendar-candle-card
 
-# Title and text
-title: Kalenderlys
-language: auto                  # auto, en or da
-show_title: false
+# Layout
+layout: portrait                # portrait, landscape or auto
+fill_screen: false
+fill_margin: 8
 
-# Background and snow
-show_window: true
+# Christmas
+show_countdown: false           # portrait
+left: countdown                 # landscape: countdown, wreath, gifts, gifts_lots, tree or none
+right: wreath                   # landscape: same choices as left
 show_garland: true
-show_snow: true
-weather_entity: weather.home    # optional: snow only when the weather is snowy
-snow_animation: true
+garland_grows: false            # landscape
+show_hearts: false              # landscape
+show_wreath_other_days: false
+hanging_wreath: "off"           # landscape: off, left or right
+flame_animation: true
 show_visitors: false
+
+# New Year (27 December – 1 January)
+new_year: false
+ny_top: gold_silver             # gold_silver or colorful
+ny_bomb: gold                   # gold or silver
+ny_tower: true
+ny_tower_blur: 4                # 0–20
+ny_tower_zoom: 1.7              # 1–2.2; default 1.7 in landscape, 1.65 in portrait
+ny_portrait: left               # portrait: left or center
+ny_left: countdown              # landscape: countdown, kransekage, champagne or none
+ny_right: champagne             # landscape: same choices as ny_left
+
+# Window and weather
+show_window: true
+show_snow: true
+snow_animation: true
+weather_entity: weather.home    # optional: snow only when the weather is snowy
 frost: "off"                    # off, random or cold
 temperature_entity: sensor.outdoor_temperature   # optional
 show_thermometer: true
 
-# Flames
-flame_animation: true
-
-# Advent wreath
-show_wreath_other_days: false
-hanging_wreath: "off"           # landscape: off, left or right
-
-# Layout
-layout: portrait                # portrait, landscape or auto
-show_countdown: false           # portrait
-left: countdown                 # landscape: countdown, wreath, gifts, gifts_lots, tree or none
-right: wreath                   # landscape: same choices as left
-show_hearts: false              # landscape
-garland_grows: false            # landscape
-fill_screen: true
-fill_margin: 8
+# Title and language
+title: Kalenderlys
+show_title: false
+language: auto                  # auto, en or da
 
 # Interactions
 tap_action:
@@ -172,53 +216,62 @@ test_date: "2026-12-13 18:00"
 
 All settings can be changed in the visual editor, or in YAML.
 
-### Title and text
-
-| Setting | Default | Description |
-|---|---|---|
-| `title` | `Kalenderlys` | Text for the title |
-| `language` | `auto` | Language of the text on the card: `auto` (follows Home Assistant), `en` or `da` |
-| `show_title` | `false` | Shows the title above the card |
-
-### Background and snow
-
-| Setting | Default | Description |
-|---|---|---|
-| `show_window` | `true` | Window with a winter evening in the background. `false` gives a dark background |
-| `show_garland` | `true` | Garland at the top. In portrait, the Advent wreath hangs in the garland, so it is hidden too when the garland is off. In landscape, the hanging wreath stays |
-| `show_snow` | `true` | Snow in the window |
-| `weather_entity` | – | Weather entity, e.g. `weather.home`. When set, the snow only falls when its state is `snowy` or `snowy-rainy` |
-| `snow_animation` | `true` | The snow falls. `false` makes it still |
-| `show_visitors` | `false` | Snowman, Santa, reindeer, elf and sleigh outside the window (25 November – 6 January) |
-| `frost` | `off` | Frost on the glass: `off`, `random` (random days) or `cold` (when `temperature_entity` is below 0 °C; random days without a sensor) |
-| `temperature_entity` | – | Temperature sensor for the outdoor thermometer, the countdown and `frost: cold`. Without a sensor, the thermometer is hidden |
-| `show_thermometer` | `true` | Shows the thermometer (−20 to +20 °C) on the window. `false` shows the temperature only in the countdown text |
-
-### Flames
-
-| Setting | Default | Description |
-|---|---|---|
-| `flame_animation` | `true` | The flames flicker, on both the candle and the Advent wreath, and the visitors move. `false` makes everything still |
-
-### Advent wreath
-
-| Setting | Default | Description |
-|---|---|---|
-| `show_wreath_other_days` | `false` | The Advent wreath is always lit on the four Sundays of Advent. Turn this on to light it on the other days of Advent too. In portrait, the wreath is only shown when it is lit. In landscape, the wreath (on the table and/or in the garland) is always there, and this only decides when its candles burn |
-| `hanging_wreath` | `off` | Landscape: hangs the Advent wreath in the garland, like in portrait. `off`, `left` or `right`. It replaces the woven heart on that side, and stays even if the garland is turned off. Choose the side without the Christmas tree |
-
 ### Layout
 
 | Setting | Default | Description |
 |---|---|---|
 | `layout` | `portrait` | `portrait`, `landscape` or `auto` (landscape when the card is clearly wider than it is tall) |
+| `fill_screen` | `false` | Fills the height of the screen, with the decoration at the bottom. `false` gives a fixed format |
+| `fill_margin` | `8` | Space in pixels at the bottom when `fill_screen` is on (YAML only) |
+
+### Christmas
+
+| Setting | Default | Description |
+|---|---|---|
 | `show_countdown` | `false` | Portrait only: shows the countdown (e.g. "11 days until Christmas Eve") and the date at the bottom of the image. In landscape, choose `countdown` for `left` or `right` instead |
 | `left` | `countdown` | Landscape: what stands to the left of the candle. `countdown`, `wreath`, `gifts`, `gifts_lots`, `tree` or `none` |
 | `right` | `wreath` | Landscape: what stands to the right of the candle. Same options as `left` |
-| `show_hearts` | `false` | Landscape: woven Christmas hearts in the outer window panes, and one over the candle once the flame has burnt far enough down |
+| `show_garland` | `true` | Garland at the top. In portrait, the Advent wreath hangs in the garland, so it is hidden too when the garland is off. In landscape, the hanging wreath stays |
 | `garland_grows` | `false` | Landscape: one new decoration in the garland every day in December |
-| `fill_screen` | `true` | Fills the height of the screen, with the decoration at the bottom. `false` gives a fixed format |
-| `fill_margin` | `8` | Space in pixels at the bottom when `fill_screen` is on (YAML only) |
+| `show_hearts` | `false` | Landscape: woven Christmas hearts in the outer window panes, and one over the candle once the flame has burnt far enough down |
+| `show_wreath_other_days` | `false` | The Advent wreath is always lit on the four Sundays of Advent. Turn this on to light it on the other days of Advent too. In portrait, the wreath is only shown when it is lit. In landscape, the wreath (on the table and/or in the garland) is always there, and this only decides when its candles burn |
+| `hanging_wreath` | `off` | Landscape: hangs the Advent wreath in the garland, like in portrait. `off`, `left` or `right`. It replaces the woven heart on that side, and stays even if the garland is turned off. Choose the side without the Christmas tree |
+| `flame_animation` | `true` | The flames flicker, on both the candle and the Advent wreath, and the visitors move. `false` makes everything still |
+| `show_visitors` | `false` | Snowman, Santa, reindeer, elf and sleigh outside the window (25 November – 6 January) |
+
+### New Year
+
+| Setting | Default | Description |
+|---|---|---|
+| `new_year` | `false` | New Year theme from 27 December to 1 January. The candle, the garland and the Christmas decorations are replaced by the table bomb and New Year decorations |
+| `ny_top` | `gold_silver` | Decoration at the top: `gold_silver` (gold, silver and black) or `colorful` (colourful streamers) |
+| `ny_bomb` | `gold` | The table bomb: `gold` or `silver` |
+| `ny_tower` | `true` | The town hall tower with a clock behind the window. The clock shows the real time |
+| `ny_tower_blur` | `4` | How blurred the tower is, from `0` (sharp) to `20` |
+| `ny_tower_zoom` | `1.7` / `1.65` | Size of the tower, from `1` to `2.2`. The default is `1.7` in landscape and `1.65` in portrait |
+| `ny_portrait` | `left` | Portrait: `left` (bomb to the left, countdown to the right, always shown) or `center` (bomb in the middle, countdown below when `show_countdown` is on) |
+| `ny_left` | `countdown` | Landscape: what stands to the left of the bomb. `countdown`, `kransekage`, `champagne` or `none` |
+| `ny_right` | `champagne` | Landscape: what stands to the right of the bomb. Same options as `ny_left` |
+
+### Window and weather
+
+| Setting | Default | Description |
+|---|---|---|
+| `show_window` | `true` | Window with a winter evening in the background. `false` gives a dark background |
+| `show_snow` | `true` | Snow in the window |
+| `snow_animation` | `true` | The snow falls. `false` makes it still |
+| `weather_entity` | – | Weather entity, e.g. `weather.home`. When set, the snow only falls when its state is `snowy` or `snowy-rainy` |
+| `frost` | `off` | Frost on the glass: `off`, `random` (random days) or `cold` (when `temperature_entity` is below 0 °C; random days without a sensor) |
+| `temperature_entity` | – | Temperature sensor for the outdoor thermometer, the countdown and `frost: cold`. Without a sensor, the thermometer is hidden |
+| `show_thermometer` | `true` | Shows the thermometer (−20 to +20 °C) on the window. `false` shows the temperature only in the countdown text |
+
+### Title and language
+
+| Setting | Default | Description |
+|---|---|---|
+| `title` | `Kalenderlys` | Text for the title |
+| `show_title` | `false` | Shows the title above the card |
+| `language` | `auto` | Language of the text on the card: `auto` (follows Home Assistant), `en` or `da` |
 
 ### Interactions
 
@@ -278,6 +331,16 @@ Visitors appear from 25 November to 6 January.
 
 The visitors are chosen from the date and time, so all screens show the same thing at the same time.
 
+### New Year (`new_year`)
+
+| When | What happens |
+|---|---|
+| 27–30 December | The table bomb stands on the table, and the fuse burns slowly. Countdown in days. A rocket now and then after 16:00 |
+| 31 December | Countdown in hours and minutes, and seconds in the last minute. More and more rockets through the evening |
+| Midnight | The bomb explodes, confetti rains down and lands on the table, the champagne cork pops, and "Happy New Year" is written in sparks |
+| 1 January | "Happy New Year" with the year. The spark text stays until 07:00. Fireworks for the first hours after midnight |
+| 2 January | Back to normal |
+
 The card uses the clock of the device showing the dashboard.
 
 ## Troubleshooting
@@ -292,7 +355,7 @@ Open the browser console (F12 → Console). You should see the line `CALENDAR-CA
 Try `flame_animation: false` and/or `snow_animation: false`.
 
 **The first load is slow on my panel**
-The file contains all images, so it is about 2.5 MB. It is only downloaded once, after which the browser keeps it in its cache.
+The file contains all images, so it is about 4 MB. It is only downloaded once, after which the browser keeps it in its cache.
 
 ## License
 

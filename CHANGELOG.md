@@ -1,5 +1,31 @@
 # Changelog
 
+## 2.5.0 – 2026-12-17
+
+### New: New Year theme
+
+Turn it on with `new_year: true` (or **New Year theme** in the visual editor). From 27 December to 1 January the card switches from Christmas to New Year:
+
+- A Danish table bomb (*bordbombe*), gold or silver (`ny_bomb`), with a fuse that burns down from 27 December and reaches the bomb at midnight on New Year's Eve.
+- At midnight the bomb explodes: confetti rains down and lands on the table, and "Happy New Year" / "Godt nytår" with the year is written in sparks until 07:00.
+- Countdown to New Year: days, then hours and minutes on New Year's Eve (e.g. "5 h 59 min"), and seconds in the last minute.
+- A clear night with random fireworks, more and more towards midnight.
+- The town hall tower with a clock showing the real time (`ny_tower`, `ny_tower_blur`, `ny_tower_zoom`).
+- Decoration at the top in gold, silver and black, or colourful streamers (`ny_top`), and confetti and streamers on the table.
+- Landscape: choose what stands next to the bomb (`ny_left`, `ny_right`): countdown, champagne (bubbles in the glasses and a cork that pops at midnight) or kransekage with sparklers.
+- Portrait: the bomb to the left with the countdown to the right, or the bomb in the middle with the countdown below (`ny_portrait`).
+
+### Changed
+
+- **`fill_screen` is now `false` by default.** If you want the card to fill the height of the screen, add `fill_screen: true` to your YAML, or turn on **Fill screen height** in the editor.
+- The visual editor is reorganised into **Layout**, **Christmas**, **New Year**, **Window and weather**, **Title and language**, **Interactions** and **Test**. The settings and their YAML names are unchanged.
+- README: installation now describes the Marketplace (HACS built into Home Assistant 2026.11 and newer), as well as HACS for older versions.
+- The big number in the countdown sits closer to the date above and the text below.
+
+### Fixed
+
+- The card could be left without positioning (e.g. the landscape countdown missing) when a setting was changed without the size of the card changing.
+
 ## 2.4.0 – 2026-12-06
 
 - The Advent wreath is now always lit on the Sundays of Advent. The setting "Light the Advent wreath on Advent Sundays" (`show_wreath_sundays`) is removed. Use "Light the Advent wreath on the other days of Advent" (`show_wreath_other_days`) to light it on the other days too.
