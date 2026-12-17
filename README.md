@@ -66,7 +66,7 @@ Built for wall panels such as the Shelly Wall Display XL, but it works on any da
 
 - **Portrait, landscape or automatic.** Automatic picks the layout from the shape of the card.
 - **Danish or English text.** Follows the Home Assistant language by default.
-- **Fills the screen (optional).** The window stretches to fill the space above the decoration.
+- **Fills the screen.** The window stretches to fill the space above the decoration.
 - **Light on the hardware.** All animation runs on the GPU (CSS transforms), so it also runs smoothly on small wall panels.
 - **Visual editor** with all settings. No YAML needed.
 - **Self-contained.** One JavaScript file with all images built in. It needs no internet access. A temperature sensor is optional.
@@ -152,7 +152,7 @@ type: custom:calendar-candle-card
 
 # Layout
 layout: portrait                # portrait, landscape or auto
-fill_screen: false
+fill_screen: true
 fill_margin: 8
 
 # Christmas
@@ -220,7 +220,7 @@ All settings can be changed in the visual editor, or in YAML.
 | Setting | Default | Description |
 |---|---|---|
 | `layout` | `portrait` | `portrait`, `landscape` or `auto` (landscape when the card is clearly wider than it is tall) |
-| `fill_screen` | `false` | Fills the height of the screen, with the decoration at the bottom. `false` gives a fixed format |
+| `fill_screen` | `true` | Fills the height of the screen, with the decoration at the bottom. `false` gives a fixed format |
 | `fill_margin` | `8` | Space in pixels at the bottom when `fill_screen` is on (YAML only) |
 
 ### Christmas
