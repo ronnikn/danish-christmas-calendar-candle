@@ -303,7 +303,8 @@ tap_action:
 |---|---|---|
 | Before 1 December | Plain candle without numbers, lit | Portrait: on the 1st Sunday of Advent, if it falls in November |
 | 1–24 December | Burns down one number a day, from 08:00 to midnight | On the Sundays of Advent (or every day, see settings) |
-| From 25 December | Burnt down and blown out, with a thin wisp of smoke | Hidden |
+| 25–26 December | The stub keeps burning | Hidden |
+| From 27 December | Burnt down and blown out, with a thin wisp of smoke (or the New Year theme) | Hidden |
 | January onwards | Plain candle without numbers | Hidden |
 
 The 4th Sunday of Advent is the last Sunday on or before 24 December. The other three Sundays are one, two and three weeks earlier. When Christmas Eve falls on a Sunday, that day is also the 4th Sunday of Advent.
@@ -324,9 +325,9 @@ Visitors appear from 25 November to 6 January.
 | Visitor | When | How long |
 |---|---|---|
 | Snowman | About every second day | All day |
-| Santa or reindeer | Can come by in any 10-minute period: 7.5 % chance before 15:00, 20 % after 15:00, 56 % all day on Christmas Eve | Walks past once, in about 1½ minutes |
-| Elf | Only when nobody is walking past: 6 % before 15:00, 15 % after 15:00, 44 % on 23 and 24 December | Peeks in once, for about 40 seconds |
-| Santa's sleigh | After 16:00: 15 % on 20–23 December, 60 % on Christmas Eve | Flies across once, in about 45 seconds |
+| Santa or reindeer | Can come by in any 10-minute period: 15 % chance before 15:00, 35 % after 15:00, 60 % all day on 23, 25 and 26 December, 75 % on Christmas Eve | Walks past 2–3 times, back and forth, with a pause in between. Each walk takes about 1½ minutes |
+| Elf | 12 % before 15:00, 30 % after 15:00, 50 % on 23, 25 and 26 December, 60 % on Christmas Eve. Never while someone is walking past | Peeks in 2–3 times, in different window panes, for about 40 seconds each |
+| Santa's sleigh | After 16:00: 15 % on 20–23 December, 70 % on Christmas Eve, and 30 % on Christmas Day on its way home (the other way) | Flies across once, in about 45 seconds |
 
 The visitors are chosen from the date and time, so all screens show the same thing at the same time.
 

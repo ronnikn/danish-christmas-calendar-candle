@@ -279,58 +279,79 @@ class KalenderlysCard extends HTMLElement {
     if (smOn) sm.setAttribute("transform", `translate(${smx.toFixed(1)},${(ground + smS - smH).toFixed(1)}) scale(${smk.toFixed(4)})`);
     // gæster i 10-minutters perioder: julemand eller rensdyr går forbi, nissen kigger op over karmen, slæden flyver juleaften
     const h = now.getHours(), slot = Math.floor(now.getMinutes() / 10), sk0 = day * 100 + h * 6 + slot;
-    // hvert besøg sker én gang i perioden, startende et fast (tilfældigt) sekund inde i de 10 minutter
-    const slotStart = new Date(now.getFullYear(), mo, d, h, slot * 10).getTime();
-    const once = (el, name, dur, seed, ease = "linear") => {
-      const start = 20 + rnd(sk0 + seed) * Math.max(0, 560 - dur), t = (now.getTime() - slotStart) / 1000 - start;
+    // et besøg i en periode giver 2–3 ture (julemand/rensdyr går frem og tilbage, nissen kigger ind i forskellige ruder) med pauser imellem
+    const slotStart = new Date(now.getFullYear(), mo, d, h, slot * 10).getTime(), el0 = (now.getTime() - slotStart) / 1000;
+    const anim = (el, name, dur, start, ease = "linear") => {
       el.style.animation = "none"; void el.getBoundingClientRect();
-      el.style.animation = `${name} ${dur}s ${ease} ${(-t).toFixed(1)}s 1 both`;
+      el.style.animation = `${name} ${dur}s ${ease} ${(start - el0).toFixed(1)}s 1 both`;
     };
-    const p = (mo === 11 && d === 24 ? 0.45 : h >= 15 ? 0.16 : 0.06) * 1.25;   // 25 % flere besøg end i 2.0.2
+    // plan: n ture à dur sekunder inden for [a, b] sekunder af perioden; giver starttiderne
+    const plan = (seed, n, dur, a, b) => {
+      let ps = []; for (let i = 0; i < n - 1; i++) ps.push(60 + rnd(seed + 0.01 * (i + 1)) * 90);
+      while (n > 0 && n * dur + ps.reduce((x, y) => x + y, 0) > b - a) { n--; ps.pop(); }
+      if (n <= 0) return [];
+      const tot = n * dur + ps.reduce((x, y) => x + y, 0), st = [a + rnd(seed) * (b - a - tot)];
+      for (let i = 1; i < n; i++) st.push(st[i - 1] + dur + ps[i - 1]);
+      return st;
+    };
+    const cur = (st, dur) => { for (let i = 0; i < st.length; i++) if (st[i] + dur > el0) return i; return st.length - 1; };
+    const xmas = mo === 11 && d >= 23 && d <= 26, eve = mo === 11 && d === 24;
+    const p = eve ? 0.75 : xmas ? 0.6 : h >= 15 ? 0.35 : 0.15;
     const walkOn = rnd(sk0 + 0.5) < p, walker = walkOn ? (rnd(sk0 + 0.9) < 0.6 ? "santa" : "reindeer") : null;
+    const wDur = walker === "reindeer" ? 80 : 100, wSt = walker ? plan(sk0 + 0.6, rnd(sk0 + 0.65) < 0.5 ? 2 : 3, wDur, 15, 585) : [];
     const other = smOn ? 1 - smSide : null;
     const walk = (who, pos, wk, img) => {
       const P = this.shadowRoot.querySelector(pos), Wk = this.shadowRoot.querySelector(wk);
-      if (walker !== who) { P.style.display = "none"; return; }
+      if (walker !== who || !wSt.length) { P.style.display = "none"; return; }
       P.style.display = "";
-      const sp = VIS[who], H = sp.H * vs, S = sp.sink * vs, k = H / sp.h, w = sp.w * k, r = rnd(sk0 + 0.7);
-      const x = pick(r, w, other), dir = r < 0.5 ? 1 : -1, dist = (who === "reindeer" ? 760 : 560) * vs * dir;
+      const i = cur(wSt, wDur), sp = VIS[who], H = sp.H * vs, S = sp.sink * vs, k = H / sp.h, w = sp.w * k, r = rnd(sk0 + 0.7);
+      const x = pick(rnd(sk0 + 0.7 + 0.1 * i), w, other), dir = (r < 0.5 ? 1 : -1) * (i % 2 ? -1 : 1), dist = (who === "reindeer" ? 760 : 560) * vs * dir;   // hver anden tur den modsatte vej
       P.setAttribute("transform", `translate(${(x - dist / 2).toFixed(1)},${(ground + S - H).toFixed(1)})`);
-      const key = `${who}-${sk0}`;
+      const key = `${who}-${sk0}-${i}`;
       if (this["_k_" + who] !== key) {   // ny tur: retning og genstart af animationen
         this["_k_" + who] = key;
         Wk.style.setProperty("--wd", `${dist}px`);
-        once(Wk, "kl-walk1", who === "reindeer" ? 80 : 100, 0.11);
+        anim(Wk, "kl-walk1", wDur, wSt[i]);
         // billederne vender mod højre; spejl dem, når de går mod venstre
         this.shadowRoot.querySelector(img).setAttribute("transform", `scale(${dir < 0 ? -k : k},${k}) translate(${dir < 0 ? -sp.w : 0},0)`);
       }
     };
     walk("santa", "#santapos", "#santawalk", "#santaimg");
     walk("reindeer", "#reinpos", "#reinwalk", "#reinimg");
-    // nissen kigger op over karmen (ikke samtidig med en der går forbi)
-    const np = (mo === 11 && (d === 23 || d === 24) ? 0.35 : h >= 15 ? 0.12 : 0.05) * 1.25;
-    const nOn = !walker && rnd(sk0 + 0.3) < np, NP = this.shadowRoot.querySelector("#nissepos");
-    NP.style.display = nOn ? "" : "none";
-    if (nOn) {
-      const sp = VIS.nisse, H = sp.H * vs, k = H / sp.h, w = sp.w * k, x = pick(rnd(sk0 + 0.4), w, other);
-      NP.setAttribute("transform", `translate(${x.toFixed(1)},${(ground + sp.sink * vs - H).toFixed(1)}) scale(${k.toFixed(4)})`);
-      const pk = this.shadowRoot.querySelector("#nissepeek");
-      if (this._k_nisse !== sk0) {
-        this._k_nisse = sk0; pk.style.setProperty("--ph", `${Math.round(sp.h * 0.75)}px`);
-        once(pk, "kl-peek1", 40, 0.12, "ease-in-out");
+    // nissen kigger op over karmen 2–3 gange, men aldrig mens nogen går forbi
+    const np = eve ? 0.6 : xmas ? 0.5 : h >= 15 ? 0.3 : 0.12;
+    let nSt = [];
+    if (rnd(sk0 + 0.3) < np) {
+      const n = rnd(sk0 + 0.35) < 0.5 ? 2 : 3;
+      if (!wSt.length) nSt = plan(sk0 + 0.32, n, 40, 15, 585);
+      else {   // brug den største ledige del af perioden før eller efter turene
+        const ws = wSt[0] - 20, we = wSt[wSt.length - 1] + wDur + 20;
+        nSt = ws - 15 >= 585 - we ? plan(sk0 + 0.32, n, 40, 15, ws) : plan(sk0 + 0.32, n, 40, we, 585);
       }
     }
-    // julemandens slæde over himlen: juleaften og de sidste aftener før
-    const slp = mo === 11 && h >= 16 ? (d === 24 ? 0.6 : d >= 20 && d < 24 ? 0.15 : 0) : 0;
+    const NP = this.shadowRoot.querySelector("#nissepos");
+    NP.style.display = nSt.length ? "" : "none";
+    if (nSt.length) {
+      const i = cur(nSt, 40), sp = VIS.nisse, H = sp.H * vs, k = H / sp.h, w = sp.w * k, x = pick(rnd(sk0 + 0.4 + 0.1 * i), w, other);   // ny rude hver gang
+      NP.setAttribute("transform", `translate(${x.toFixed(1)},${(ground + sp.sink * vs - H).toFixed(1)}) scale(${k.toFixed(4)})`);
+      const pk = this.shadowRoot.querySelector("#nissepeek"), key = `${sk0}-${i}`;
+      if (this._k_nisse !== key) {
+        this._k_nisse = key; pk.style.setProperty("--ph", `${Math.round(sp.h * 0.75)}px`);
+        anim(pk, "kl-peek1", 40, nSt[i], "ease-in-out");
+      }
+    }
+    // julemandens slæde: de sidste aftener før jul, juleaften, og på vej hjem juledag (modsat vej)
+    const slp = mo === 11 && h >= 16 ? (d === 24 ? 0.7 : d >= 20 && d < 24 ? 0.15 : d === 25 ? 0.3 : 0) : 0;
     const slOn = rnd(sk0 + 0.15) < slp, SL = this.shadowRoot.querySelector("#sleighpos");
     SL.style.display = slOn ? "" : "none";
     if (slOn) {
-      const sw = VIS.sleigh.W * vs, fd = this._VW + sw;
-      SL.setAttribute("transform", `translate(${(-sw).toFixed(1)},${((105 + 45 * rnd(sk0 + 0.2)) * s).toFixed(1)}) scale(${vs})`);
+      const home = d === 25, sw = VIS.sleigh.W * vs, fd = this._VW + sw, y = (105 + 45 * rnd(sk0 + 0.2)) * s;
+      SL.setAttribute("transform", `translate(${(home ? this._VW : -sw).toFixed(1)},${y.toFixed(1)}) scale(${vs})`);
+      this.shadowRoot.querySelector("#sleighdir").setAttribute("transform", home ? `scale(-1,1) translate(${-VIS.sleigh.W},0)` : "");
       const fl = this.shadowRoot.querySelector("#sleighfly");
       if (this._k_sleigh !== sk0) {
-        this._k_sleigh = sk0; fl.style.setProperty("--fd", `${(fd / vs).toFixed(0)}px`);
-        once(fl, "kl-fly1", 45, 0.13);
+        this._k_sleigh = sk0; fl.style.setProperty("--fd", `${((home ? -fd : fd) / vs).toFixed(0)}px`);
+        anim(fl, "kl-fly1", 45, 20 + rnd(sk0 + 0.13) * 515);
       }
     }
   }
@@ -622,11 +643,11 @@ class KalenderlysCard extends HTMLElement {
           </svg>
           <g id="nybg" class="nyonly"></g>
           <g id="visitors" style="display:none" opacity=".95">
-            <g id="sleighpos" style="display:none"><g id="sleighfly" class="anim">${SLEIGH_PARTS.map(([a, b, amp, dur, delay], i) => {
+            <g id="sleighpos" style="display:none"><g id="sleighfly" class="anim"><g id="sleighdir">${SLEIGH_PARTS.map(([a, b, amp, dur, delay], i) => {
               const k = VIS.sleigh.W / VIS.sleigh.w, H = VIS.sleigh.h * k;
               return `<clipPath id="${u}sl${i}"><rect x="${(a * k).toFixed(1)}" y="0" width="${((b - a) * k).toFixed(1)}" height="${H.toFixed(1)}"/></clipPath>
               <g class="anim" style="--ga:${-amp}px;animation:kl-gallop ${dur}s ease-in-out ${delay}s infinite"><image clip-path="url(#${u}sl${i})" href="${IMG.sleigh}" x="0" y="0" width="${VIS.sleigh.W}" height="${H.toFixed(1)}"/></g>`;
-            }).join("")}</g></g>
+            }).join("")}</g></g></g>
             <g id="reinpos" style="display:none"><g id="reinwalk" class="anim"><image id="reinimg" href="${IMG.reindeer}" x="0" y="0" width="${VIS.reindeer.w}" height="${VIS.reindeer.h}"/></g></g>
             <g id="snowman" style="display:none"><image href="${IMG.snowman}" x="0" y="0" width="${VIS.snowman.w}" height="${VIS.snowman.h}"/></g>
             <g id="santapos" style="display:none"><g id="santawalk" class="anim"><g><image id="santaimg" href="${IMG.santa}" x="0" y="0" width="${VIS.santa.w}" height="${VIS.santa.h}"/></g></g></g>
@@ -872,7 +893,7 @@ ${GARL}
     let d, lit = true, phase;
     if (month < 11) { d = 0; phase = "before"; lit = !this._config.unlit_before_december; }
     else if (day <= 24) { d = day - 1 + frac; phase = "advent"; }
-    else { d = 24; phase = "after"; lit = false; }
+    else { d = 24; phase = "after"; lit = month === 11 && day <= 26; }   // juledagene: stumpen brænder stadig; slukket fra 27. december
     const daysLeft = Math.round((new Date(y, 11, 24) - new Date(y, month, day)) / 86400000);
     return { d, lit, phase, day, daysLeft, advent: this._advent(now) };
   }
@@ -1383,7 +1404,7 @@ ${GARL}
   }
 
 }
-const KL_VERSION = "2.5.2";
+const KL_VERSION = "2.5.3";
 console.info(`%c CALENDAR-CANDLE-CARD %c v${KL_VERSION} `, "background:#b3261e;color:#fff;font-weight:600", "background:#333;color:#ffd894");
 if (!customElements.get("calendar-candle-card")) customElements.define("calendar-candle-card", KalenderlysCard);
 // gammelt navn, så eksisterende dashboards ikke går i stykker

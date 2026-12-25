@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.5.3 – 2026-12-25
+
+- **The candle keeps burning on 25 and 26 December.** The stub is lit on Christmas Day and Boxing Day, and is blown out from 27 December (when the New Year theme takes over).
+- **More visitors outside the window** (`show_visitors`):
+  - Santa and the reindeer come by more often (15 % per 10 minutes before 15:00, 35 % after 15:00, 60 % on 23, 25 and 26 December, 75 % on Christmas Eve), and walk past 2–3 times, back and forth.
+  - The elf comes by more often too (12 % / 30 % / 50 % / 60 %), and peeks in 2–3 times in different window panes.
+  - Santa's sleigh flies more often on Christmas Eve (70 %), and on Christmas Day evening it flies home the other way.
+
 ## 2.5.2 – 2026-12-17
 
 - **"Fill screen height" (`fill_screen`) is on by default again**, as it was before 2.5.0.
