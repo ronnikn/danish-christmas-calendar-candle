@@ -1155,9 +1155,9 @@ ${GARL}
     const bomb = abs(512, 992);
     if (t < 0 && this._nyFuseTip) {
       const [x, y] = abs(this._nyFuseTip[0], this._nyFuseTip[1]), hot = t > -60 ? 4 : 1;
-      for (let i = 0; i < 2 * hot + (rnd() < 0.5 ? 1 : 0); i++) { const a = -Math.PI / 2 + (rnd() - 0.5) * 2.2, v = 70 + rnd() * 150 * hot; push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, l: 0.25 + rnd() * 0.4, m: 0.6, c: rnd() < 0.5 ? "#ffd36b" : "#fff2c2", s: 2.4, g: 320, add: 1 }); }
-      const g = fctx.createRadialGradient(x, y, 0, x, y, 26 * (hot > 1 ? 1.5 : 1)); g.addColorStop(0, "rgba(255,240,190,.95)"); g.addColorStop(0.3, "rgba(255,170,60,.45)"); g.addColorStop(1, "rgba(255,120,20,0)");
-      fctx.fillStyle = g; fctx.fillRect(x - 40, y - 40, 80, 80);
+      for (let i = 0; i < 3 * hot + (rnd() < 0.5 ? 1 : 0); i++) { const a = -Math.PI / 2 + (rnd() - 0.5) * 2.2, v = 140 + rnd() * 300 * hot; push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, l: 0.25 + rnd() * 0.4, m: 0.6, c: rnd() < 0.5 ? "#ffd36b" : "#fff2c2", s: 4.8, g: 640, add: 1 }); }   // gnister og glød på lunten (dobbelt størrelse)
+      const gr = 52 * (hot > 1 ? 1.5 : 1), g = fctx.createRadialGradient(x, y, 0, x, y, gr); g.addColorStop(0, "rgba(255,240,190,.95)"); g.addColorStop(0.3, "rgba(255,170,60,.45)"); g.addColorStop(1, "rgba(255,120,20,0)");
+      fctx.fillStyle = g; fctx.fillRect(x - gr, y - gr, gr * 2, gr * 2);
     }
     const ST = performance.now() / 1000;
     (this._land ? this._nyEmit || [] : []).forEach((e, ei) => {
@@ -1404,7 +1404,7 @@ ${GARL}
   }
 
 }
-const KL_VERSION = "2.5.3";
+const KL_VERSION = "2.5.4";
 console.info(`%c CALENDAR-CANDLE-CARD %c v${KL_VERSION} `, "background:#b3261e;color:#fff;font-weight:600", "background:#333;color:#ffd894");
 if (!customElements.get("calendar-candle-card")) customElements.define("calendar-candle-card", KalenderlysCard);
 // gammelt navn, så eksisterende dashboards ikke går i stykker

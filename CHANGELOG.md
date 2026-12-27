@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.5.4 – 2026-12-27
+
+- New Year: the sparks and glow on the burning fuse are twice as big, so they are easier to see.
+
 ## 2.5.3 – 2026-12-25
 
 - **The candle keeps burning on 25 and 26 December.** The stub is lit on Christmas Day and Boxing Day, and is blown out from 27 December (when the New Year theme takes over).
