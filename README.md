@@ -8,6 +8,14 @@ After Christmas, a New Year theme takes over from 27 December: a Danish table bo
 
 Built for wall panels such as the Shelly Wall Display XL, but it works on any dashboard.
 
+> **Latest changes (2.5.5)**
+>
+> - New Year theme, on by default from 27 December to 1 January: a table bomb with a burning fuse, fireworks, the town hall clock and "Happy New Year" in sparks at midnight.
+> - Choose the amount of fireworks: `ny_rockets: less`, `normal` or `more`.
+> - The candle keeps burning on 25 and 26 December, and Santa, the reindeer and the elf come by more often.
+>
+> Read the [changelog](https://github.com/ronnikn/danish-christmas-calendar-candle/blob/main/CHANGELOG.md) for more.
+
 [![Open your Home Assistant instance and open this repository in the Marketplace (HACS).](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=ronnikn&repository=danish-christmas-calendar-candle&category=plugin)
 
 <p align="center">
@@ -174,6 +182,7 @@ ny_bomb: gold                   # gold or silver
 ny_tower: true
 ny_tower_blur: 4                # 0–20
 ny_tower_zoom: 1.7              # 1–2.2; default 1.7 in landscape, 1.65 in portrait
+ny_rockets: normal              # less, normal or more
 ny_portrait: left               # portrait: left or center
 ny_left: countdown              # landscape: countdown, kransekage, champagne or none
 ny_right: champagne             # landscape: same choices as ny_left
@@ -248,6 +257,7 @@ All settings can be changed in the visual editor, or in YAML.
 | `ny_tower` | `true` | The town hall tower with a clock behind the window. The clock shows the real time |
 | `ny_tower_blur` | `4` | How blurred the tower is, from `0` (sharp) to `20` |
 | `ny_tower_zoom` | `1.7` / `1.65` | Size of the tower, from `1` to `2.2`. The default is `1.7` in landscape and `1.65` in portrait |
+| `ny_rockets` | `normal` | Amount of fireworks: `less`, `normal` or `more`. Applies from 27 December until midnight. The last hour is always a step up from the evening. New Year's night is always the same |
 | `ny_portrait` | `left` | Portrait: `left` (bomb to the left, countdown to the right, always shown) or `center` (bomb in the middle, countdown below when `show_countdown` is on) |
 | `ny_left` | `countdown` | Landscape: what stands to the left of the bomb. `countdown`, `kransekage`, `champagne` or `none` |
 | `ny_right` | `champagne` | Landscape: what stands to the right of the bomb. Same options as `ny_left` |

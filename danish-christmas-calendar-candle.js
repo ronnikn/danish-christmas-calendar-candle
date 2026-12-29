@@ -23,6 +23,7 @@
  *  ny_tower: true                 # rådhustårn med ur bag ruden
  *  ny_tower_blur: 4               # sløring af tårnet (0–20)
  *  ny_tower_zoom: (170/165 %)     # tårnets størrelse 1–2.2 (standard 1.7 liggende, 1.65 stående)
+ *  ny_rockets: normal            # mængden af raketter 27.–31. dec.: less, normal eller more
  *  ny_portrait: left              # stående: left (bombe til venstre, nedtælling til højre) eller center
  *  ny_left: countdown             # liggende: countdown, kransekage, champagne eller none
  *  ny_right: champagne            # liggende: samme valg som ny_left
@@ -43,7 +44,7 @@ const NY_BOMB_IMG = {
 };
 const OY = 50;                 // beskæring af billedets top
 const DEFAULTS = { title: "Kalenderlys", show_title: false, show_countdown: false, show_window: true, show_garland: true, show_snow: true,
-  snow_animation: true, flame_animation: true, show_wreath_sundays: true, show_wreath_other_days: false, fill_screen: true, use_test_date: false, test_date: "", temperature_entity: "", weather_entity: "", show_hearts: false, hanging_wreath: "off", new_year: true, ny_tower: true, ny_tower_blur: 4, ny_top: "gold_silver", ny_bomb: "gold", ny_portrait: "left", ny_left: "countdown", ny_right: "champagne", show_thermometer: true, language: "auto", garland_grows: false, show_visitors: false, frost: "off", layout: "portrait", left: "countdown", right: "wreath",
+  snow_animation: true, flame_animation: true, show_wreath_sundays: true, show_wreath_other_days: false, fill_screen: true, use_test_date: false, test_date: "", temperature_entity: "", weather_entity: "", show_hearts: false, hanging_wreath: "off", new_year: true, ny_tower: true, ny_tower_blur: 4, ny_top: "gold_silver", ny_bomb: "gold", ny_portrait: "left", ny_rockets: "normal", ny_left: "countdown", ny_right: "champagne", show_thermometer: true, language: "auto", garland_grows: false, show_visitors: false, frost: "off", layout: "portrait", left: "countdown", right: "wreath",
   unlit_before_december: false };
 const VW = 1024, VH = 1452;    // viewBox (grundhøjde; kortet kan blive højere for at fylde skærmen)
 const WRY = [257.5, 254.7, 260.3, 257.5];
@@ -103,6 +104,7 @@ function makeNoise(seed) {
 
 // ---------- nytår (new_year): bordbombe med lunte, serpentiner, raketter og "Godt nytår" i gnister ----------
 const NY_TOP_W = 1800;
+const NY_ROCKET_MUL = { less: 2, normal: 3, more: 4 };
 const NY_SIDE_BIG = { kransekage: 1.4, champagne: 1.4 };   // ekstra størrelse på billederne ved siden af bomben   // bredde af ét stykke nytårspynt i toppen
 const NY_BOMB_UP = 80, NY_BOMB_K = { land: 1.93, port: 2.0 };   // bomben står lidt inde på bordet og er forstørret omkring sin fod (512, 1410)   // bomben står lidt inde på bordet, så den og lunten ikke skæres af kortets kant
 const NY_SLOT_ITEMS = ["countdown", "kransekage", "champagne", "none"];
@@ -183,6 +185,7 @@ class KalenderlysCard extends HTMLElement {
     c.ny_tower_blur = config.ny_tower_blur === undefined ? 4 : Math.max(0, Math.min(20, Number(config.ny_tower_blur) || 0));
     c.ny_tower_zoom = config.ny_tower_zoom === undefined ? undefined : Math.max(1, Math.min(2.2, Number(config.ny_tower_zoom) || 1));   // standard: 170 % liggende, 165 % stående
     c.ny_top = config.ny_top === "colorful" ? "colorful" : "gold_silver";
+    c.ny_rockets = { double: "less", triple: "normal" }[config.ny_rockets] || (["less", "more"].includes(config.ny_rockets) ? config.ny_rockets : "normal");   // double/triple fra testudgaven virker også
     c.ny_portrait = config.ny_portrait === "center" ? "center" : "left";   // standard: bomben til venstre
     c.ny_bomb = config.ny_bomb === "silver" ? "silver" : "gold";
     c.ny_left = NY_SLOT_ITEMS.includes(config.ny_left) ? config.ny_left : "countdown";
@@ -1104,8 +1107,11 @@ ${GARL}
   _fxRate(w) {   // raketter pr. sekund
     const now = this._now(), h = now.getHours(), mo = now.getMonth(), d = now.getDate(), t = w.t;
     if (t >= 0) return t < 600 ? 2.6 : t < 1800 ? 0.9 : t < 10800 ? 0.3 : (h >= 16 ? 0.03 : 0);
-    if (mo === 11 && d === 31) return t > -300 ? 0.7 : t > -3600 ? 0.3 : h >= 18 ? 0.16 : h >= 12 ? 0.1 : 0.05;   // nytårsaften: før kl. 12 ca. hver 20. sek., kl. 12–18 ca. hver 10. sek.
-    return h >= 16 ? 0.05 : 0;
+    // ny_rockets ganger op til kl. 23 nytårsaften (less 2×, normal 3×, more 4×); nytårsnat er altid ens.
+    // Den sidste time og de sidste 5 minutter er altid mindst et skridt op fra aftenen før
+    const mul = NY_ROCKET_MUL[this._config.ny_rockets] || 3, eve = 0.16 * mul, lastH = Math.max(0.3, eve * 1.25), last5 = Math.max(0.7, lastH * 1.3);
+    if (mo === 11 && d === 31) return t > -300 ? last5 : t > -3600 ? lastH : h >= 18 ? eve : (h >= 12 ? 0.1 : 0.05) * mul;   // nytårsaften: før kl. 12 ca. hver 20. sek., kl. 12–18 ca. hver 10. sek.
+    return (h >= 16 ? 0.05 : 0) * mul;
   }
   _fxLoop(ts) {
     this._fxRaf = requestAnimationFrame((t) => this._fxLoop(t));
@@ -1404,7 +1410,7 @@ ${GARL}
   }
 
 }
-const KL_VERSION = "2.5.4";
+const KL_VERSION = "2.5.5";
 console.info(`%c CALENDAR-CANDLE-CARD %c v${KL_VERSION} `, "background:#b3261e;color:#fff;font-weight:600", "background:#333;color:#ffd894");
 if (!customElements.get("calendar-candle-card")) customElements.define("calendar-candle-card", KalenderlysCard);
 // gammelt navn, så eksisterende dashboards ikke går i stykker
@@ -1416,7 +1422,7 @@ const LABELS = {
   title: "Title", language: "Card language", show_title: "Show title", show_countdown: "Show countdown",
   show_window: "Show window", show_garland: "Show garland", show_snow: "Show snow", weather_entity: "Only snow when the weather is snowy (weather entity)", snow_animation: "Falling snow",
   flame_animation: "Flickering flames", temperature_entity: "Outdoor temperature (sensor)", show_thermometer: "Show thermometer on the window", fill_screen: "Fill screen height", layout: "Orientation", left: "Left of the candle", right: "Right of the candle",
-  show_hearts: "Woven hearts in the window", new_year: "New Year theme (27 December – 1 January)", ny_top: "Decoration at the top", ny_bomb: "Table bomb", ny_tower: "Town hall tower with clock", ny_tower_blur: "Blur the town hall tower", ny_tower_zoom: "Size of the town hall tower", ny_portrait: "Portrait: table bomb and countdown", ny_left: "Left of the table bomb", ny_right: "Right of the table bomb", hanging_wreath: "Advent wreath in the garland", show_visitors: "Visitors outside (snowman, Santa, reindeer, elf, sleigh)", frost: "Frost on the glass", garland_grows: "Garland gets more decorations each day", show_wreath_sundays: "Light the Advent wreath on Advent Sundays", show_wreath_other_days: "Light the Advent wreath on the other days of Advent",
+  show_hearts: "Woven hearts in the window", new_year: "New Year theme (27 December – 1 January)", ny_top: "Decoration at the top", ny_bomb: "Table bomb", ny_tower: "Town hall tower with clock", ny_tower_blur: "Blur the town hall tower", ny_tower_zoom: "Size of the town hall tower", ny_rockets: "Amount of fireworks", ny_portrait: "Portrait: table bomb and countdown", ny_left: "Left of the table bomb", ny_right: "Right of the table bomb", hanging_wreath: "Advent wreath in the garland", show_visitors: "Visitors outside (snowman, Santa, reindeer, elf, sleigh)", frost: "Frost on the glass", garland_grows: "Garland gets more decorations each day", show_wreath_sundays: "Light the Advent wreath on Advent Sundays", show_wreath_other_days: "Light the Advent wreath on the other days of Advent",
   use_test_date: "Use test date", test_date: "Test date and time",
 };
 const B = (name) => ({ name, selector: { boolean: {} } });
@@ -1434,7 +1440,7 @@ const OLD_KEYS = { window: "show_window", garland: "show_garland", fill: "fill_s
 const SECTIONS = [
   ["Layout", "mdi:fit-to-screen-outline", ["layout", "fill_screen"], true],
   ["Christmas", "mdi:pine-tree", ["show_countdown", "left", "right", "show_garland", "garland_grows", "show_hearts", "show_wreath_other_days", "hanging_wreath", "flame_animation", "show_visitors"], true],
-  ["New Year", "mdi:party-popper", ["new_year", "ny_top", "ny_bomb", "ny_tower", "ny_tower_blur", "ny_tower_zoom", "ny_portrait", "ny_left", "ny_right"], true],
+  ["New Year", "mdi:party-popper", ["new_year", "ny_top", "ny_bomb", "ny_tower", "ny_tower_blur", "ny_tower_zoom", "ny_rockets", "ny_portrait", "ny_left", "ny_right"], true],
   ["Window and weather", "mdi:window-closed-variant", ["show_window", "show_snow", "snow_animation", "weather_entity", "frost", "temperature_entity", "show_thermometer"], true],
   ["Title and language", "mdi:format-title", ["title", "show_title", "language"], true],
   ["Test", "mdi:calendar-clock", ["use_test_date", "test_date"], false],
@@ -1492,6 +1498,7 @@ class KalenderlysCardEditor extends HTMLElement {
         if (k === "language") return `<div class="row"><span>${LABELS[k]}</span><select class="dt" data-k="language"><option value="auto">Automatic (Home Assistant)</option><option value="en">English</option><option value="da">Dansk</option></select></div>`;
         if (k === "ny_tower_blur") return `<div class="row"><span>${LABELS[k]} <b id="nytbv"></b></span><input type="range" min="0" max="20" step="0.5" data-k="ny_tower_blur" style="width:150px"></div>`;
         if (k === "ny_tower_zoom") return `<div class="row"><span>${LABELS[k]} <b id="nytzv"></b></span><input type="range" min="1" max="2.2" step="0.05" data-k="ny_tower_zoom" style="width:150px"></div>`;
+        if (k === "ny_rockets") return `<div class="row"><span>${LABELS[k]}</span><select class="dt" data-k="${k}"><option value="less">Less</option><option value="normal">Normal</option><option value="more">More</option></select></div>`;
         if (k === "ny_portrait") return `<div class="row"><span>${LABELS[k]}</span><select class="dt" data-k="${k}"><option value="left">Bomb left, countdown right</option><option value="center">Bomb in the middle, countdown below</option></select></div>`;
         if (k === "ny_top") return `<div class="row"><span>${LABELS[k]}</span><select class="dt" data-k="${k}"><option value="gold_silver">Gold, silver and black</option><option value="colorful">Colorful streamers</option></select></div>`;
         if (k === "ny_bomb") return `<div class="row"><span>${LABELS[k]}</span><select class="dt" data-k="${k}"><option value="gold">Gold</option><option value="silver">Silver</option></select></div>`;
@@ -1517,7 +1524,7 @@ class KalenderlysCardEditor extends HTMLElement {
         else if (k === "weather_entity") this._data.weather_entity = el.value.trim();
         else if (k === "ny_tower_blur") { const v = Number(el.value); if (v !== 4) this._data.ny_tower_blur = v; else delete this._data.ny_tower_blur; }
         else if (k === "ny_tower_zoom") { const v = Number(el.value), dz = this._data.layout === "landscape" ? 1.7 : 1.65; if (Math.abs(v - dz) > 0.001) this._data.ny_tower_zoom = v; else delete this._data.ny_tower_zoom; }
-        else if (k === "layout" || k === "left" || k === "right" || k === "frost" || k === "language" || k === "hanging_wreath" || k === "ny_top" || k === "ny_bomb" || k === "ny_portrait" || k === "ny_left" || k === "ny_right") this._data[k] = el.value;
+        else if (k === "layout" || k === "left" || k === "right" || k === "frost" || k === "language" || k === "hanging_wreath" || k === "ny_top" || k === "ny_bomb" || k === "ny_rockets" || k === "ny_portrait" || k === "ny_left" || k === "ny_right") this._data[k] = el.value;
         else if (k === "test_date") this._data.test_date = el.value;
         else this._data[k] = !!el.checked;
         if (k === "use_test_date" && el.checked && !this._data.test_date) {
@@ -1533,7 +1540,7 @@ class KalenderlysCardEditor extends HTMLElement {
       const k = el.dataset.k;
       if (k === "ny_tower_blur") { const b = d[k] === undefined ? 4 : d[k]; el.value = b; const v = r.querySelector("#nytbv"); if (v) v.textContent = String(b); return; }
       if (k === "ny_tower_zoom") { const zz = d[k] === undefined ? (d.layout === "landscape" ? 1.7 : 1.65) : d[k]; el.value = zz; const v = r.querySelector("#nytzv"); if (v) v.textContent = Math.round(zz * 100) + " %"; return; }
-      if (k === "layout" || k === "left" || k === "right" || k === "frost" || k === "language" || k === "hanging_wreath" || k === "ny_top" || k === "ny_bomb" || k === "ny_portrait" || k === "ny_left" || k === "ny_right") { el.value = d[k] || DEFAULTS[k]; return; }
+      if (k === "layout" || k === "left" || k === "right" || k === "frost" || k === "language" || k === "hanging_wreath" || k === "ny_top" || k === "ny_bomb" || k === "ny_rockets" || k === "ny_portrait" || k === "ny_left" || k === "ny_right") { el.value = d[k] || DEFAULTS[k]; return; }
       if (k === "weather_entity") { if (el.value !== (d[k] || "")) el.value = d[k] || ""; return; }
       if (k === "temperature_entity") { if (el.value !== (d[k] || "")) el.value = d[k] || ""; return; }
       if (k === "title" || k === "test_date") { if (el.value !== (d[k] || "")) el.value = d[k] || ""; }
@@ -1546,7 +1553,7 @@ class KalenderlysCardEditor extends HTMLElement {
     hide("show_thermometer", !d.temperature_entity);
     hide("weather_entity", d.show_snow === false);
     ["ny_left", "ny_right"].forEach((k) => hide(k, lay === "portrait" || !d.new_year));
-    hide("ny_tower", !d.new_year); hide("ny_tower_blur", !d.new_year || d.ny_tower === false); hide("ny_tower_zoom", !d.new_year || d.ny_tower === false); hide("ny_bomb", !d.new_year); hide("ny_top", !d.new_year); hide("ny_portrait", !d.new_year || lay === "landscape");
+    hide("ny_tower", !d.new_year); hide("ny_tower_blur", !d.new_year || d.ny_tower === false); hide("ny_tower_zoom", !d.new_year || d.ny_tower === false); hide("ny_bomb", !d.new_year); hide("ny_top", !d.new_year); hide("ny_rockets", !d.new_year); hide("ny_portrait", !d.new_year || lay === "landscape");
   }
   // Home Assistants egen handlingsvælger (samme som i de indbyggede kort); standard er "ingenting"
   _actionsForm() {

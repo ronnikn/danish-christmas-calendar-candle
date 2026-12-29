@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.5.5 – 2026-12-29
+
+- More fireworks by default in the New Year theme.
+- New setting `ny_rockets` (**Amount of fireworks** in the editor): `less`, `normal` (default) or `more`. It applies from 27 December until midnight. New Year's night is always the same.
+- The last hour before midnight and the last 5 minutes now always have more rockets than the evening before, whichever amount is chosen.
+
 ## 2.5.4 – 2026-12-27
 
 - New Year: the sparks and glow on the burning fuse are twice as big, so they are easier to see.
